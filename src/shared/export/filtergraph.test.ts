@@ -1,3 +1,4 @@
+import { toPixelRect } from '../geometry/layout';
 import { createDefaultSettings } from '../presets/schema';
 import type { VideoInfo } from '../types';
 
@@ -244,6 +245,24 @@ describe('segments', () => {
     expect(graph[4]).toBe('[v0][v1]concat=n=2:v=1:a=0[stacked]');
     // The fill segment crops `fillRect`, the split one `gameplayRect`.
     expect(graph[3]).not.toContain(`crop=${settings.gameplayRect.width}`);
+  });
+
+  it('crops a reframed segment with its own rectangle', () => {
+    const settings = createDefaultSettings();
+    const own = { x: 0, y: 0, width: 0.4, height: 1 };
+    const graph = chains({
+      ...base(),
+      segments: [
+        { start: 0, layout: 'split' },
+        { start: 10, layout: 'split', rects: { gameplay: own } },
+      ],
+    });
+    const clipCrop = toPixelRect(settings.gameplayRect, { width: 1920, height: 1080 });
+    const ownCrop = toPixelRect(own, { width: 1920, height: 1080 });
+    expect(graph[1]).toContain(`crop=${clipCrop.width}:${clipCrop.height}:${clipCrop.x}:`);
+    expect(graph[4]).toContain(`crop=${ownCrop.width}:${ownCrop.height}:${ownCrop.x}:`);
+    // The kind it did not override still follows the clip.
+    expect(graph[3]).toContain(`crop=${toPixelRect(settings.webcamRect, { width: 1920, height: 1080 }).width}:`);
   });
 
   it('clips segments to the trim and shifts them to the output timeline', () => {

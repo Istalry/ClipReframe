@@ -1,4 +1,5 @@
 import { OUTPUT_WIDTH } from '../constants';
+import { segmentRect } from '../cuts/segment-rects';
 import type { Segment } from '../cuts/segments';
 import { exportSegments } from '../cuts/segments';
 import {
@@ -44,9 +45,11 @@ function segmentChains(
     if (!top || !bottom) {
       throw new Error('Split layout requires two regions');
     }
+    const webcam = segmentRect(settings, segment, 'webcam');
+    const gameplay = segmentRect(settings, segment, 'gameplay');
     return [
-      `${prefix}${cropScale(toPixelRect(settings.webcamRect, frame), top)}[top${suffix}]`,
-      `${prefix}${cropScale(toPixelRect(settings.gameplayRect, frame), bottom)}[bot${suffix}]`,
+      `${prefix}${cropScale(toPixelRect(webcam, frame), top)}[top${suffix}]`,
+      `${prefix}${cropScale(toPixelRect(gameplay, frame), bottom)}[bot${suffix}]`,
       `[top${suffix}][bot${suffix}]vstack=inputs=2[${label}]`,
     ];
   }
@@ -54,7 +57,8 @@ function segmentChains(
   if (!full) {
     throw new Error('Fill layout requires a region');
   }
-  return [`${prefix}${cropScale(toPixelRect(settings.fillRect, frame), full)}[${label}]`];
+  const fill = segmentRect(settings, segment, 'fill');
+  return [`${prefix}${cropScale(toPixelRect(fill, frame), full)}[${label}]`];
 }
 
 /**

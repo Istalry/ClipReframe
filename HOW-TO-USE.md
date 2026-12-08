@@ -73,6 +73,14 @@ A clip that jumps between scenes can use a different layout per part. In the **S
 - The layout buttons and the rectangles always apply to the segment under the playhead; the
   preview follows it, exactly like the export does.
 
+**Reframing one segment.** Drag or resize the boxes on the source while the playhead sits inside a
+segment, and that segment keeps its own framing — useful when the camera moves or the action
+shifts across the screen. Every other segment goes on following the clip's framing, the one the
+configuration stores. A segment with its own boxes shows a **↺** button in its row; click it to
+drop the override and follow the clip again. Splitting a segment hands its framing to both halves.
+
+The webcam height is shared by the whole clip; only the boxes can differ per segment.
+
 Cuts belong to the clip, not to a configuration: loading another video starts from one segment.
 
 ### Trim

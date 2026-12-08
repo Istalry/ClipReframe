@@ -2,11 +2,12 @@ import { useEffect, useLayoutEffect, useRef } from 'react';
 import type { PointerEvent as ReactPointerEvent, ReactNode } from 'react';
 
 import { OUTPUT_ASPECT, OUTPUT_HEIGHT, OUTPUT_WIDTH } from '@shared/constants';
+import { segmentRegionRect } from '@shared/cuts/segment-rects';
 import { activeSegment, type Segment } from '@shared/cuts/segments';
 import { containRect, overlayWindow } from '@shared/export/outro';
 import { getOutputRegions, toPixelRect } from '@shared/geometry/layout';
 import { toMediaUrl } from '@shared/media-url';
-import type { LayoutMode, ProjectSettings, Rect, VideoInfo } from '@shared/types';
+import type { ProjectSettings, VideoInfo } from '@shared/types';
 
 import { useFitAspect } from '../../hooks/useFitAspect';
 import { useOverlaySync } from '../../hooks/useOverlaySync';
@@ -19,14 +20,6 @@ import { SubtitleOverlay } from './SubtitleOverlay';
 
 interface VerticalPreviewProps {
   source: VideoInfo;
-}
-
-/** The crop each region of a layout reads from; Fill has its own gameplay rectangle. */
-function rectFor(settings: ProjectSettings, layout: LayoutMode, kind: 'webcam' | 'gameplay'): Rect {
-  if (kind === 'webcam') {
-    return settings.webcamRect;
-  }
-  return layout === 'fill' ? settings.fillRect : settings.gameplayRect;
 }
 
 /** Draw the current video frame through the crop regions into the 9:16 canvas. */
@@ -42,9 +35,10 @@ function drawFrame(
   ctx.fillRect(0, 0, OUTPUT_WIDTH, OUTPUT_HEIGHT);
   const frame = { width: source.width, height: source.height };
   // The layout can change inside the clip, so it follows the playhead like the export does.
-  const layout = activeSegment(segments, video.currentTime).layout;
+  const segment = activeSegment(segments, video.currentTime);
+  const layout = segment.layout;
   for (const region of getOutputRegions(layout, settings.splitRatio)) {
-    const rect = rectFor(settings, layout, region.kind);
+    const rect = segmentRegionRect(settings, segment, region.kind);
     const crop = toPixelRect(rect, frame);
     ctx.drawImage(
       video,

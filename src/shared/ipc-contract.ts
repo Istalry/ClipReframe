@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { SUBTITLE_LANGUAGE_CODES } from './constants';
 import type { SerializedError } from './errors';
 import { VIDEO_ENCODERS } from './export/encoders';
-import { presetSchema, presetsFileSchema, projectSettingsSchema } from './presets/schema';
+import { presetSchema, presetsFileSchema, projectSettingsSchema, rectSchema } from './presets/schema';
 
 // ---------------------------------------------------------------------------------------------
 // Shared value schemas
@@ -54,6 +54,13 @@ const jobId = z.string().min(1);
 const segmentSchema = z.object({
   start: z.number().nonnegative(),
   layout: z.enum(['split', 'fill']),
+  rects: z
+    .object({
+      webcam: rectSchema.optional(),
+      gameplay: rectSchema.optional(),
+      fill: rectSchema.optional(),
+    })
+    .optional(),
 });
 const trimRangeSchema = z
   .object({ start: z.number().nonnegative(), end: z.number().nonnegative() })

@@ -1,4 +1,4 @@
-import { Scan, Scissors, X } from 'lucide-react';
+import { Crop, RotateCcw, Scan, Scissors, X } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 
 import {
@@ -6,7 +6,7 @@ import {
   DEFAULT_CUT_SENSITIVITY,
   type CutSensitivity,
 } from '@shared/cuts/detect';
-import { segmentRanges } from '@shared/cuts/segments';
+import { hasSegmentRects, segmentRanges } from '@shared/cuts/segments';
 import type { LayoutMode } from '@shared/types';
 
 import { useActiveSegment } from '../../hooks/useSegments';
@@ -36,6 +36,7 @@ export function SegmentsPanel(): ReactNode {
   const removeCut = useProjectStore((s) => s.removeCut);
   const clearCuts = useProjectStore((s) => s.clearCuts);
   const setSegmentLayoutAt = useProjectStore((s) => s.setSegmentLayoutAt);
+  const resetSegmentRects = useProjectStore((s) => s.resetSegmentRects);
   const detectJob = useJobStore((s) => s.detectJob);
   const startDetectCuts = useJobStore((s) => s.startDetectCuts);
   const cancelDetectCuts = useJobStore((s) => s.cancelDetectCuts);
@@ -125,6 +126,18 @@ export function SegmentsPanel(): ReactNode {
                 </button>
               ))}
             </div>
+            {hasSegmentRects(segments[i]) && (
+              <Button
+                size="sm"
+                variant="ghost"
+                aria-label={`Reset the framing of the segment at ${formatTime(range.start)}`}
+                title="This segment has its own framing — click to follow the clip again"
+                icon={<RotateCcw size={12} />}
+                onClick={() => {
+                  resetSegmentRects(i);
+                }}
+              />
+            )}
             {i > 0 && (
               <Button
                 size="sm"
@@ -141,9 +154,18 @@ export function SegmentsPanel(): ReactNode {
         ))}
       </ul>
       {segments.length > 1 && (
-        <Button size="sm" variant="ghost" onClick={clearCuts}>
-          Clear cuts
-        </Button>
+        <>
+          <p className="text-muted flex items-start gap-1 text-xs">
+            <Crop size={12} className="mt-0.5 shrink-0" />
+            <span>
+              Drag the boxes on the source to reframe the segment under the playhead. A segment you
+              reframe keeps its own boxes; the others follow the clip.
+            </span>
+          </p>
+          <Button size="sm" variant="ghost" onClick={clearCuts}>
+            Clear cuts
+          </Button>
+        </>
       )}
     </div>
   );

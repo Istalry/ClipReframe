@@ -81,6 +81,16 @@ panneau **Segments** :
 - Les boutons de disposition et les rectangles s'appliquent toujours au segment sous la tête de
   lecture ; l'aperçu le suit, comme l'export.
 
+**Recadrer un seul segment.** Déplacez ou redimensionnez les cadres sur la source pendant que la
+tête de lecture est dans un segment : ce segment garde alors son propre cadrage — pratique quand
+la caméra bouge ou que l'action change de côté. Les autres segments continuent de suivre le
+cadrage du clip, celui qu'enregistre la configuration. Un segment qui a ses propres cadres affiche
+un bouton **↺** dans sa ligne : cliquez-le pour revenir au cadrage du clip. Couper un segment en
+deux donne son cadrage aux deux moitiés.
+
+La hauteur de la webcam reste commune à tout le clip ; seuls les cadres peuvent varier d'un
+segment à l'autre.
+
 Les coupures appartiennent au clip, pas aux préréglages : charger une autre vidéo repart d'un
 seul segment.
 

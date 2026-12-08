@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, type ReactNode } from 'react';
 
+import { segmentRect } from '@shared/cuts/segment-rects';
 import {
   gameplayAspectFor,
   gameplayRectKind,
@@ -63,11 +64,14 @@ export function SourceStage({ source }: SourceStageProps): ReactNode {
     getRegionAspect('split', settings.splitRatio, 'webcam'),
     frame,
   );
-  // Framing follows the segment under the playhead, like the preview and the export.
-  const layout = useActiveSegment().segment.layout;
+  // Framing follows the segment under the playhead, like the preview and the export. Dragging a
+  // rectangle there gives that segment its own copy; on segment 0 it edits the clip's framing.
+  const { segment, index: segmentIndex } = useActiveSegment();
+  const layout = segment.layout;
   const gameplayAspect = gameplayAspectFor(layout, settings.splitRatio, frame);
   const gameplayKind = gameplayRectKind(layout);
-  const gameplayRect = layout === 'fill' ? settings.fillRect : settings.gameplayRect;
+  const webcamRect = segmentRect(settings, segment, 'webcam');
+  const gameplayRect = segmentRect(settings, segment, gameplayKind);
 
   return (
     <div ref={containerRef} className="flex h-full w-full items-center justify-center">
@@ -124,12 +128,12 @@ export function SourceStage({ source }: SourceStageProps): ReactNode {
           {layout === 'split' && (
             <TransformRect
               kind="webcam"
-              rect={settings.webcamRect}
+              rect={webcamRect}
               normalizedAspect={webcamAspect}
               selected={selectedRect === 'webcam'}
               getStageSize={getStageSize}
               onChange={(r) => {
-                setRect('webcam', r);
+                setRect('webcam', r, segmentIndex);
               }}
               onSelect={() => {
                 selectRect('webcam');
@@ -143,7 +147,7 @@ export function SourceStage({ source }: SourceStageProps): ReactNode {
             selected={selectedRect === 'gameplay'}
             getStageSize={getStageSize}
             onChange={(r) => {
-              setRect(gameplayKind, r);
+              setRect(gameplayKind, r, segmentIndex);
             }}
             onSelect={() => {
               selectRect('gameplay');

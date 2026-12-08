@@ -1,14 +1,18 @@
 ﻿import { create } from 'zustand';
 
 import { defaultAudioSelection } from '@shared/audio';
+import { RECT_FIELD } from '@shared/cuts/segment-rects';
 import {
   activeSegmentIndex,
   addCut,
+  clearSegmentRects,
   cutsOf,
+  mapSegmentRects,
   removeCut as removeSegmentCut,
   segmentsFromCuts,
   segmentsOf,
   setSegmentLayout,
+  setSegmentRect,
   type Cut,
   type Segment,
 } from '@shared/cuts/segments';
@@ -75,7 +79,11 @@ export interface ProjectState {
   /** Sets the layout of the segment under `time` (the base layout when there are no cuts). */
   setLayout: (layout: LayoutMode, time?: number) => void;
   setSplitRatio: (ratio: number) => void;
-  setRect: (kind: RectKind, rect: Rect) => void;
+  /**
+   * Move or resize a rectangle. Segment 0 edits the clip's framing, which every segment without
+   * an override follows and which configurations store; any later segment gains its own copy.
+   */
+  setRect: (kind: RectKind, rect: Rect, segmentIndex?: number) => void;
   selectRect: (kind: RegionKind | null) => void;
   updateSubtitles: (patch: Partial<Omit<SubtitleSettings, 'style'>>) => void;
   updateStyle: (patch: Partial<SubtitleStyle>) => void;
@@ -96,17 +104,13 @@ export interface ProjectState {
   addCutAt: (time: number) => void;
   removeCut: (index: number) => void;
   setSegmentLayoutAt: (index: number, layout: LayoutMode) => void;
+  /** Drop a segment's own framing so it follows the clip again. */
+  resetSegmentRects: (index: number) => void;
   setCutsFromDetection: (times: readonly number[]) => void;
   clearCuts: () => void;
 }
 
 const NO_AUDIO: AudioSelection = { transcribeTracks: [], exportTracks: [] };
-
-const RECT_FIELD: Record<RectKind, 'webcamRect' | 'gameplayRect' | 'fillRect'> = {
-  webcam: 'webcamRect',
-  gameplay: 'gameplayRect',
-  fill: 'fillRect',
-};
 
 const frameOf = (source: VideoInfo | null): FrameSize => source ?? DEFAULT_FRAME;
 
@@ -114,24 +118,33 @@ const frameOf = (source: VideoInfo | null): FrameSize => source ?? DEFAULT_FRAME
 export const getSegments = (state: Pick<ProjectState, 'settings' | 'cuts'>): Segment[] =>
   segmentsOf(state.settings.layout, state.cuts);
 
+/** Normalised aspect the output region of each rect kind demands. */
+function rectAspect(kind: RectKind, splitRatio: number, frame: FrameSize): number {
+  if (kind === 'webcam') {
+    return toNormalizedAspect(getRegionAspect('split', splitRatio, 'webcam'), frame);
+  }
+  return gameplayAspectFor(kind === 'fill' ? 'fill' : 'split', splitRatio, frame);
+}
+
 /** Re-fit every rect to the aspect its output region demands (both layouts, always). */
 function refitRects(settings: ProjectSettings, frame: FrameSize): ProjectSettings {
-  const webcamAspect = toNormalizedAspect(
-    getRegionAspect('split', settings.splitRatio, 'webcam'),
-    frame,
-  );
+  const fit = (kind: RectKind, rect: Rect): Rect =>
+    fitRectToAspect(rect, rectAspect(kind, settings.splitRatio, frame));
   return {
     ...settings,
-    webcamRect: fitRectToAspect(settings.webcamRect, webcamAspect),
-    gameplayRect: fitRectToAspect(
-      settings.gameplayRect,
-      gameplayAspectFor('split', settings.splitRatio, frame),
-    ),
-    fillRect: fitRectToAspect(
-      settings.fillRect,
-      gameplayAspectFor('fill', settings.splitRatio, frame),
-    ),
+    webcamRect: fit('webcam', settings.webcamRect),
+    gameplayRect: fit('gameplay', settings.gameplayRect),
+    fillRect: fit('fill', settings.fillRect),
   };
+}
+
+/** The same re-fit for the segments that carry their own framing. */
+function refitCuts(cuts: readonly Cut[], settings: ProjectSettings, frame: FrameSize): Cut[] {
+  return cutsOf(
+    mapSegmentRects(segmentsOf(settings.layout, cuts), (rect, kind) =>
+      fitRectToAspect(rect, rectAspect(kind, settings.splitRatio, frame)),
+    ),
+  ).cuts;
 }
 
 async function probeOutro(
@@ -217,13 +230,20 @@ export const useProjectStore = create<ProjectState>((set, get) => {
 
     applySettings: async (settings, presetId) => {
       const { info, missing } = await probeOutro(settings.outro?.path ?? null);
-      set((state) => ({
-        settings: refitRects(settings, frameOf(state.source)),
-        activePresetId: presetId,
-        dirty: false,
-        outroInfo: info,
-        outroMissing: missing,
-      }));
+      set((state) => {
+        const frame = frameOf(state.source);
+        const applied = refitRects(settings, frame);
+        return {
+          settings: applied,
+          // Cuts belong to the clip, so they survive a configuration change — but a new split
+          // ratio changes the aspect their own rects must have.
+          cuts: refitCuts(state.cuts, applied, frame),
+          activePresetId: presetId,
+          dirty: false,
+          outroInfo: info,
+          outroMissing: missing,
+        };
+      });
       if (missing) {
         useToastStore
           .getState()
@@ -238,10 +258,17 @@ export const useProjectStore = create<ProjectState>((set, get) => {
     setSplitRatio: (ratio) => {
       const frame = frameOf(get().source);
       patchSettings((s) => refitRects({ ...s, splitRatio: clampSplitRatio(ratio) }, frame));
+      set((state) => ({ cuts: refitCuts(state.cuts, state.settings, frame) }));
     },
 
-    setRect: (kind, rect) => {
-      patchSettings((s) => ({ ...s, [RECT_FIELD[kind]]: rect }));
+    setRect: (kind, rect, segmentIndex = 0) => {
+      if (segmentIndex === 0) {
+        patchSettings((s) => ({ ...s, [RECT_FIELD[kind]]: rect }));
+        return;
+      }
+      set((state) => ({
+        cuts: cutsOf(setSegmentRect(getSegments(state), segmentIndex, kind, rect)).cuts,
+      }));
     },
 
     selectRect: (kind) => {
@@ -349,6 +376,10 @@ export const useProjectStore = create<ProjectState>((set, get) => {
       const state = get();
       const segments = segmentsFromCuts(times, state.settings.layout, state.source?.duration ?? 0);
       set({ cuts: cutsOf(segments).cuts });
+    },
+
+    resetSegmentRects: (index) => {
+      set((state) => ({ cuts: cutsOf(clearSegmentRects(getSegments(state), index)).cuts }));
     },
 
     clearCuts: () => {

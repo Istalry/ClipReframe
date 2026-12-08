@@ -3,13 +3,17 @@ import {
   activeSegment,
   activeSegmentIndex,
   addCut,
+  clearSegmentRects,
   cutsOf,
   exportSegments,
+  hasSegmentRects,
+  mapSegmentRects,
   removeCut,
   segmentRanges,
   segmentsFromCuts,
   segmentsOf,
   setSegmentLayout,
+  setSegmentRect,
 } from './segments';
 
 const cuts: Cut[] = [
@@ -138,5 +142,55 @@ describe('exportSegments', () => {
     expect(exportSegments(segments, { start: 0, end: 10 }, 30)).toEqual([
       { start: 0, layout: 'split' },
     ]);
+  });
+});
+
+describe('per-segment framing', () => {
+  const rect = { x: 0.1, y: 0.2, width: 0.3, height: 0.4 };
+  const three = (): Segment[] => segmentsOf('split', cuts);
+
+  it('gives one segment its own rect and leaves the others alone', () => {
+    const segments = setSegmentRect(three(), 1, 'gameplay', rect);
+    expect(segments[1]?.rects).toEqual({ gameplay: rect });
+    expect(hasSegmentRects(segments[1])).toBe(true);
+    expect(hasSegmentRects(segments[0])).toBe(false);
+    expect(hasSegmentRects(segments[2])).toBe(false);
+  });
+
+  it('keeps the kinds already overridden when another is set', () => {
+    const other = { x: 0, y: 0, width: 0.5, height: 0.5 };
+    const segments = setSegmentRect(setSegmentRect(three(), 1, 'gameplay', rect), 1, 'fill', other);
+    expect(segments[1]?.rects).toEqual({ gameplay: rect, fill: other });
+  });
+
+  it('clears a segment back to the clip framing', () => {
+    const segments = clearSegmentRects(setSegmentRect(three(), 1, 'fill', rect), 1);
+    expect(hasSegmentRects(segments[1])).toBe(false);
+  });
+
+  it('survives the round trip through the stored cuts', () => {
+    const segments = setSegmentRect(three(), 2, 'webcam', rect);
+    const { layout, cuts: stored } = cutsOf(segments);
+    expect(stored[1]?.rects).toEqual({ webcam: rect });
+    expect(segmentsOf(layout, stored)).toEqual(segments);
+  });
+
+  it('hands the overrides to the half a new cut creates', () => {
+    const segments = addCut(setSegmentRect(three(), 1, 'gameplay', rect), 15, 30);
+    expect(segments[2]?.start).toBe(15);
+    expect(segments[2]?.rects).toEqual({ gameplay: rect });
+  });
+
+  it('carries the overrides into the exported segments', () => {
+    const segments = setSegmentRect(three(), 1, 'gameplay', rect);
+    expect(exportSegments(segments, null, 30)[1]?.rects).toEqual({ gameplay: rect });
+  });
+
+  it('re-fits only the segments that carry their own rects', () => {
+    const segments = setSegmentRect(three(), 1, 'gameplay', rect);
+    const fitted = mapSegmentRects(segments, (r, kind) => ({ ...r, width: kind === 'gameplay' ? 0.9 : r.width }));
+    expect(fitted[1]?.rects?.gameplay).toEqual({ ...rect, width: 0.9 });
+    expect(fitted[0]).toBe(segments[0]);
+    expect(fitted[2]).toBe(segments[2]);
   });
 });

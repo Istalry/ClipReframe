@@ -6,6 +6,13 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+### Added
+
+- **Per-segment framing**: moving or resizing the boxes while the playhead sits inside a segment
+  gives that segment its own framing, and a **↺** button in the Segments panel drops it again.
+  Segments nobody reframed keep following the clip, so configurations and clips without cuts
+  behave exactly as before. The webcam height stays shared by the whole clip.
+
 ## [0.1.3] - 2026-09-22
 
 ### Fixed

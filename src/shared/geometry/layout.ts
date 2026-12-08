@@ -11,7 +11,8 @@ import type { LayoutMode, PixelRect, Rect } from '../types';
 export type RegionKind = 'webcam' | 'gameplay';
 
 /** The settings field each editable rectangle lives in; Fill has its own gameplay crop. */
-export type RectKind = 'webcam' | 'gameplay' | 'fill';
+export const RECT_KINDS = ['webcam', 'gameplay', 'fill'] as const;
+export type RectKind = (typeof RECT_KINDS)[number];
 
 export const gameplayRectKind = (layout: LayoutMode): RectKind =>
   layout === 'fill' ? 'fill' : 'gameplay';
