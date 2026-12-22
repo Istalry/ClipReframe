@@ -6,6 +6,16 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-22
+
+### Added
+
+- **Watermark**: show your YouTube and / or Twitch name on the clip, so re-posted copies still lead to
+  you. Five styles, with height (drag it in the preview), size and opacity, all saved in the
+  configuration. **Move every 5 seconds** makes it harder to crop out.
+- **Show areas covered by TikTok and Shorts**: shades, in the preview only, where both apps put their
+  own buttons and text. A warning appears when the watermark would be covered.
+
 ## [0.2.1] - 2026-12-22
 
 ### Changed
@@ -134,7 +144,8 @@ First public release.
   one-click packaging; binaries pinned and checksum-verified at fetch time.
 - English and French user guides.
 
-[Unreleased]: https://github.com/Istalry/ClipReframe/compare/v0.2.1...HEAD
+[Unreleased]: https://github.com/Istalry/ClipReframe/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/Istalry/ClipReframe/compare/v0.2.1...v0.3.0
 [0.2.1]: https://github.com/Istalry/ClipReframe/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/Istalry/ClipReframe/compare/v0.1.3...v0.2.0
 [0.1.3]: https://github.com/Istalry/ClipReframe/compare/v0.1.2...v0.1.3
