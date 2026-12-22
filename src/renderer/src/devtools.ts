@@ -6,6 +6,7 @@ import { usePresetStore } from './store/presets';
 import { useProjectStore } from './store/project';
 import { useProxyStore } from './store/proxy';
 import { useToastStore } from './store/toasts';
+import { useUpdateStore } from './store/updates';
 
 const stores = {
   app: useAppStore,
@@ -16,6 +17,7 @@ const stores = {
   proxy: useProxyStore,
   outroPreview: useOutroPreviewStore,
   toasts: useToastStore,
+  updates: useUpdateStore,
 };
 
 declare global {

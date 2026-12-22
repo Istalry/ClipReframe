@@ -109,3 +109,21 @@ export function run(command: string, args: string[], options: RunOptions): Promi
     });
   });
 }
+
+/**
+ * Start a command line that outlives the app and is never awaited. Only the update helper needs it:
+ * it installs the new version once this process is gone. The caller quotes `commandLine` for cmd.
+ */
+export function spawnDetachedShell(commandLine: string): void {
+  log.info(`spawn detached ${commandLine}`);
+  const child = spawn('cmd.exe', ['/d', '/s', '/c', `"${commandLine}"`], {
+    detached: true,
+    stdio: 'ignore',
+    windowsHide: true,
+    windowsVerbatimArguments: true,
+  });
+  child.on('error', (err) => {
+    log.error('detached process failed to start', err);
+  });
+  child.unref();
+}

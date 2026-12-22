@@ -5,7 +5,7 @@ import { emit, handle } from './handle';
 
 export function registerSubtitleHandlers(): void {
   handle('subtitles:transcribe', async ({ jobId, path, language, audioTracks }, event) => {
-    const signal = jobs.start(jobId);
+    const signal = jobs.startUserJob(jobId);
     try {
       return await runTranscription({
         jobId,

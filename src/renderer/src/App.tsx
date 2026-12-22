@@ -14,11 +14,14 @@ import { SourceStage } from './components/SourceStage/SourceStage';
 import { SubtitlePanel } from './components/SubtitlePanel/SubtitlePanel';
 import { Toasts } from './components/Toasts/Toasts';
 import { Button } from './components/ui/Button';
+import { UpdateBanner } from './components/Updates/UpdateBanner';
+import { UpdatePanel } from './components/Updates/UpdatePanel';
 import { VerticalPreview } from './components/VerticalPreview/VerticalPreview';
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
 import { useOutroPreview } from './hooks/useOutroPreview';
 import { usePreviewMix } from './hooks/usePreviewMix';
 import { useProxy } from './hooks/useProxy';
+import { useUpdateCheck } from './hooks/useUpdateCheck';
 import { useWindowFileDrop } from './hooks/useWindowFileDrop';
 import { useAppStore } from './store/app';
 import { usePresetStore } from './store/presets';
@@ -50,6 +53,7 @@ export function App(): ReactNode {
   usePreviewMix();
   useProxy();
   useOutroPreview();
+  useUpdateCheck();
   const proxyJob = useProxyStore((s) => s.jobId !== null);
   const proxyFraction = useProxyStore((s) => s.fraction);
   const proxyReady = useProxyStore((s) => s.path !== null);
@@ -97,10 +101,14 @@ export function App(): ReactNode {
         )}
       </header>
       {missingBinaries.length > 0 && <BinaryWarning missing={missingBinaries} />}
+      <UpdateBanner />
 
       <div className="flex min-h-0 flex-1">
-        <aside className="border-border bg-panel w-64 shrink-0 border-r p-3">
-          <PresetPanel />
+        <aside className="border-border bg-panel flex w-64 shrink-0 flex-col gap-3 border-r p-3">
+          <div className="min-h-0 flex-1">
+            <PresetPanel />
+          </div>
+          <UpdatePanel />
         </aside>
 
         <main className="flex min-w-0 flex-1 flex-col gap-3 p-4">

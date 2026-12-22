@@ -15,3 +15,8 @@ export function defaultOutputName(fileName: string): string {
 export function outroDisplayName(fileName: string): string {
   return fileName.replace(/^[0-9a-f]{12}-/, '');
 }
+
+/** `602931200` → `575 MB`, in the binary units Windows shows. */
+export function formatMegabytes(bytes: number): string {
+  return `${Math.max(1, Math.round(bytes / 1024 / 1024))} MB`;
+}

@@ -12,8 +12,16 @@ import { OutroLibrary } from './services/outro-library';
 import { PresetsStore } from './services/presets-store';
 import { disposePreviewAudio } from './services/preview-audio';
 import { disposeProxy } from './services/proxy';
+import type { UpdateService } from './services/update/update-service';
+import { createUpdateService } from './updates';
 
 const log = createLogger('main');
+
+/** How long an updating app may take to exit; the installer helper gives up waiting after 60 s. */
+const FORCED_EXIT_MS = 3000;
+
+let updates: UpdateService | null = null;
+let cleanUp: Promise<unknown> = Promise.resolve();
 
 registerMediaSchemePrivileges();
 
@@ -60,7 +68,9 @@ function createWindow(): BrowserWindow {
 }
 
 void app.whenReady().then(() => {
-  electronApp.setAppUserModelId('com.j2studio.clipreframe');
+  // Must match `appId` in electron-builder.yml: the installer writes it into the shortcuts, and
+  // Windows groups the window with its taskbar pin by comparing the two.
+  electronApp.setAppUserModelId('com.istalry.clipreframe');
   app.on('browser-window-created', (_, window) => {
     optimizer.watchWindowShortcuts(window);
   });
@@ -68,7 +78,8 @@ void app.whenReady().then(() => {
   registerMediaProtocolHandler();
   const presets = PresetsStore.forUserData(app.getPath('userData'));
   const outros = OutroLibrary.forUserData(app.getPath('userData'));
-  registerIpcHandlers(presets, outros);
+  updates = createUpdateService();
+  registerIpcHandlers(presets, outros, updates);
   // Drop outro copies that no preset references any more (a deleted preset's outro, typically).
   void presets
     .load()
@@ -91,8 +102,25 @@ void app.whenReady().then(() => {
 app.on('before-quit', () => {
   // Kill any ffmpeg/whisper still running so we never leave orphans behind.
   jobs.cancelAll();
-  void disposePreviewAudio();
-  void disposeProxy();
+  cleanUp = Promise.allSettled([disposePreviewAudio(), disposeProxy()]);
+});
+
+app.on('will-quit', (event) => {
+  const service = updates;
+  if (!service?.installPending) {
+    return;
+  }
+  // Start the installer last: it kills a copy that is still running, clean-up included.
+  event.preventDefault();
+  void cleanUp.then(() => {
+    try {
+      service.startInstaller();
+    } catch (err) {
+      log.error('could not start the installer', err);
+    }
+    setTimeout(() => process.exit(0), FORCED_EXIT_MS);
+    app.exit(0);
+  });
 });
 
 app.on('window-all-closed', () => {

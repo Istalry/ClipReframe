@@ -3,7 +3,13 @@ import { z } from 'zod';
 import { SUBTITLE_LANGUAGE_CODES } from './constants';
 import type { SerializedError } from './errors';
 import { VIDEO_ENCODERS } from './export/encoders';
-import { presetSchema, presetsFileSchema, projectSettingsSchema, rectSchema } from './presets/schema';
+import {
+  presetSchema,
+  presetsFileSchema,
+  projectSettingsSchema,
+  rectSchema,
+} from './presets/schema';
+import { updateInfoSchema, updateStateSchema } from './update/state';
 
 // ---------------------------------------------------------------------------------------------
 // Shared value schemas
@@ -210,6 +216,34 @@ export const invokeContract = {
     request: z.object({ jobId }),
     response: z.void(),
   },
+
+  'update:info': {
+    request: z.void(),
+    response: updateInfoSchema,
+  },
+  /** Ask whether a newer release exists. Never downloads anything. */
+  'update:check': {
+    request: z.void(),
+    response: updateStateSchema,
+  },
+  // No version travels in these requests: main only installs what its own last check found.
+  'update:download': {
+    request: z.void(),
+    response: z.void(),
+  },
+  'update:cancelDownload': {
+    request: z.void(),
+    response: z.void(),
+  },
+  /** Quit, install the downloaded version, start again. Refused while a job is running. */
+  'update:restart': {
+    request: z.void(),
+    response: z.void(),
+  },
+  'update:openReleasePage': {
+    request: z.void(),
+    response: z.void(),
+  },
 } as const;
 
 export type InvokeContract = typeof invokeContract;
@@ -245,6 +279,7 @@ export const eventContract = {
     phase: z.enum(['extracting', 'transcribing', 'cleaning']),
     fraction: z.number().min(0).max(1),
   }),
+  'update:state': updateStateSchema,
 } as const;
 
 export type EventContract = typeof eventContract;

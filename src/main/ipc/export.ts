@@ -5,7 +5,7 @@ import { emit, handle } from './handle';
 
 export function registerExportHandlers(): void {
   handle('export:start', async ({ jobId, ...request }, event) => {
-    const signal = jobs.start(jobId);
+    const signal = jobs.startUserJob(jobId);
     try {
       return await runExport({
         jobId,

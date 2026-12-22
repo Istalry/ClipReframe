@@ -1,4 +1,4 @@
-import { defaultOutputName, formatTime, outroDisplayName } from './format';
+import { defaultOutputName, formatTime, outroDisplayName, formatMegabytes } from './format';
 
 describe('formatTime', () => {
   it('formats minutes and tenths', () => {
@@ -20,5 +20,12 @@ describe('outroDisplayName', () => {
   it('drops the library hash prefix and leaves other names alone', () => {
     expect(outroDisplayName('f6c0769eef3a-cta final.mp4')).toBe('cta final.mp4');
     expect(outroDisplayName('cta final.mp4')).toBe('cta final.mp4');
+  });
+});
+
+describe('formatMegabytes', () => {
+  it('rounds to whole megabytes and never shows zero', () => {
+    expect(formatMegabytes(575 * 1024 * 1024 + 400_000)).toBe('575 MB');
+    expect(formatMegabytes(10)).toBe('1 MB');
   });
 });
