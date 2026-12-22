@@ -11,8 +11,8 @@ network. It goes online for one purpose: updates.
 | When you click **Check now**               | `api.github.com`                           | Same                           |
 | When you click to update                   | `github.com` and `*.githubusercontent.com` | Download the signed installer  |
 
-These are plain `GET` requests. GitHub sees your IP address, as any website does. The requests carry
-no account, no identifier of your installation and nothing about your files. **Updates → Check
+These are plain `GET` requests. GitHub sees your IP address and your display language, as any website
+does. The requests carry no account, no identifier of your installation and nothing about your files. **Updates → Check
 automatically**, at the bottom of the left sidebar, turns the automatic check off.
 
 At **build time**, `pnpm fetch-binaries` downloads ffmpeg, whisper.cpp and the speech model from

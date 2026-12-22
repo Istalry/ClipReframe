@@ -57,8 +57,8 @@ banner offers the new version, and nothing is downloaded before you click.
 
 - **What is contacted:** `api.github.com` for the check; `github.com` and its download servers
   (`*.githubusercontent.com`) for the update itself.
-- **What is sent:** an ordinary web request, which shows GitHub your IP address. It carries no video,
-  no file name, no account and no identifier of your installation.
+- **What is sent:** an ordinary web request, which shows GitHub your IP address and your display language. It
+  carries no video, no file name, no account and no identifier of your installation.
 - **How to turn it off:** switch off **Updates → Check automatically**, at the bottom of the left
   sidebar. The app then goes online only when you click **Check now** or update.
 
