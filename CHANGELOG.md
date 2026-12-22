@@ -6,6 +6,12 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+### Changed
+
+- Updates download only the parts that changed instead of the whole installer: about 2 MB instead of
+  570 MB when only the app's own code changed. This starts with the update that follows this version.
+  The app keeps its last installer on disk for it (~600 MB), and uninstalling removes it.
+
 ## [0.2.0] - 2026-12-22
 
 > **Coming from 0.1.x?** Those versions cannot update themselves. Download and run

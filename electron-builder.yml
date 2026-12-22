@@ -36,8 +36,9 @@ nsis:
   allowToChangeInstallationDirectory: true
   include: resources/installer.nsh
   artifactName: ${productName}-${version}-setup.${ext}
-  # Releases carry no .blockmap: updates download the whole installer.
-  differentialPackage: false
+  # Writes the .blockmap that lets an update download only the blocks that changed. Also compresses
+  # every file on its own, so a change in one of them leaves the others identical.
+  differentialPackage: true
 portable:
   artifactName: ${productName}-${version}-portable.${ext}
   # Keep the extracted app between runs so the ~500 MB model is not re-extracted every launch.

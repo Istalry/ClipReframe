@@ -49,6 +49,11 @@ for (const name of [installer, installer.replace(/-setup\.exe$/, '-portable.exe'
   console.log(`[sign] ${name}: ${Math.round(size / 1024 ** 2)} MiB`);
 }
 
+// Without it, the next update would download the whole installer.
+if (!existsSync(join(folder, `${installer}.blockmap`))) {
+  fail(`${installer}.blockmap is missing`);
+}
+
 const hash = createHash('sha512');
 await pipeline(createReadStream(join(folder, installer)), hash);
 if (hash.digest('base64') !== topLevel(text, 'sha512')) {

@@ -26,8 +26,9 @@ export function createUpdateBackend(): UpdateBackend {
   updater.autoInstallOnAppQuit = false;
   updater.allowDowngrade = false;
   updater.disableWebInstaller = true;
-  // Releases carry no .blockmap, so a differential download would only fail before the full one.
-  updater.disableDifferentialDownload = true;
+  // Rebuild the new installer from the previous one, which the setup keeps in the updater's cache,
+  // and download only the blocks that changed. Any problem falls back to the full download.
+  updater.disableDifferentialDownload = false;
   updater.logger = log;
   // electron-updater sends a random id per installation for staged roll-outs. ClipReframe has none
   // and promises to send nothing that identifies the user, so the header is blanked.
@@ -39,7 +40,8 @@ export function createUpdateBackend(): UpdateBackend {
 
   return {
     async download(feed, version, onProgress, signal) {
-      updater.setFeedURL({ provider: 'generic', url: feed });
+      // GitHub's download servers answer one range per request only.
+      updater.setFeedURL({ provider: 'generic', url: feed, useMultipleRangeRequest: false });
       const offered = await updater.checkForUpdates();
       if (!offered?.isUpdateAvailable || offered.updateInfo.version !== version) {
         throw new AppError('UPDATE_FAILED', 'The release files are for another version.');

@@ -182,8 +182,12 @@ on the CPU automatically and a notice tells you. Speech recognition always runs 
 ClipReframe looks for a new version when it starts, then once a day while it is open. When there is
 one, a banner appears under the title bar. Nothing is downloaded before you click.
 
-1. Click **Update and restart**. The banner shows the download (~600 MB); **Cancel** stops it.
+1. Click **Update and restart**. The banner shows the download; **Cancel** stops it.
 2. The app closes, a small "Installing" window shows for about a minute, and the new version opens.
+
+An update downloads only the parts that changed, often a few MB, and at most the whole installer
+(~600 MB). For that, the app keeps its last installer in `%LOCALAPPDATA%\clipreframe-updater`. If you
+delete that folder, the next update is simply a full download. Uninstalling removes it.
 
 **With a clip open**, the button reads **Download update**, so you can keep working. When the
 download ends, the app waits for you to click **Restart and update**. Export first: restarting closes

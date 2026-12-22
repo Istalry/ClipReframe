@@ -96,8 +96,8 @@ progress through `webContents.send` events declared in the IPC contract.
 2. Commit, push `main`, wait for a green CI, then `git tag -a vX.Y.Z -m "ClipReframe X.Y.Z"` and `git push origin vX.Y.Z`.
 3. `.github/workflows/release.yml` refuses a tag that differs from the `package.json` version, runs
    `pnpm check`, fetches the pinned binaries, packages the app and signs `latest.yml`. It then
-   publishes four files with that CHANGELOG section as the body: `…-setup.exe`, `…-portable.exe`,
-   `latest.yml` and `latest.yml.sig`. The job fails if the section or a file is missing.
+   publishes five files with that CHANGELOG section as the body: `…-setup.exe`,
+   `…-setup.exe.blockmap`, `…-portable.exe`, `latest.yml` and `latest.yml.sig`. The job fails if the section or a file is missing.
 4. Never move a published tag or replace its files: installed copies may already have read them.
    Publish the next patch version instead.
 
@@ -115,6 +115,10 @@ with ClipReframe's Ed25519 key.
   release signed with the old key. `scripts/sign-release.mjs` checks its signature against it.
 - **`electron-updater` stays a devDependency:** electron-vite then bundles it into main instead of
   shipping it in `node_modules`.
+- **Partial downloads:** the setup leaves a copy of itself in the updater's cache, and electron-updater
+  rebuilds the next installer from it, fetching only the blocks that differ between the two
+  `.blockmap` files. Every release must therefore keep its `.blockmap`. Any mismatch falls back to the
+  full download, and the signed SHA-512 is checked either way. 0.2.0 always downloads in full.
 - **0.1.x copies have no updater.** Their users install 0.2.0 or later by hand, once.
 - **Test without a release:** package two versions with another `appId`, `productName` and package
   `name` (`extraMetadata`), sign the newer `latest.yml` with `node scripts/sign-release.mjs <folder>`,

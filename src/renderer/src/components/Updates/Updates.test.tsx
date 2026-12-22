@@ -64,7 +64,9 @@ describe('UpdateBanner', () => {
     useUpdateStore.setState({ update: available });
     useUpdateStore.getState().connect();
     render(<UpdateBanner />);
-    expect(banner().getByText('You have 0.2.0. The download is 575 MB.')).toBeInTheDocument();
+    expect(
+      banner().getByText('You have 0.2.0. The download is at most 575 MB.'),
+    ).toBeInTheDocument();
     fireEvent.click(button('Update and restart'));
     act(() => {
       push({ status: 'ready', version: '0.3.0' });

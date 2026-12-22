@@ -8,7 +8,7 @@ export const updateStateSchema = z.discriminatedUnion('status', [
   z.object({
     status: z.literal('available'),
     version,
-    /** Null when the release does not say. */
+    /** Size of the full installer, the most an update downloads. Null when the release does not say. */
     downloadBytes: z.number().nonnegative().nullable(),
   }),
   z.object({

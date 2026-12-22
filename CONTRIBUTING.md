@@ -49,4 +49,4 @@ it before touching the code. In short:
 2. Commit, then tag: `git tag -a vX.Y.Z -m "ClipReframe X.Y.Z"` and push the tag. The workflow
    refuses a tag that differs from `version` in `package.json`.
 3. The `release` workflow builds the installer and the portable exe, signs `latest.yml` and attaches
-   the four files to the GitHub Release. [CLAUDE.md](CLAUDE.md) has the details.
+   the files to the GitHub Release. [CLAUDE.md](CLAUDE.md) has the details.

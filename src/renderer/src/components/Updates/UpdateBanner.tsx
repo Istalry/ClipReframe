@@ -43,7 +43,7 @@ function useDetail(update: UpdateState): string | null {
         return `${current} This copy cannot update itself: download the new version from its release page.`;
       }
       const size = update.downloadBytes
-        ? ` The download is ${formatMegabytes(update.downloadBytes)}.`
+        ? ` The download is at most ${formatMegabytes(update.downloadBytes)}.`
         : '';
       return `${current}${size}${unsaved ? ' You can keep working while it downloads.' : ''}`;
     }

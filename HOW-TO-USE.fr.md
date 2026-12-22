@@ -204,10 +204,14 @@ ClipReframe cherche une nouvelle version au démarrage, puis une fois par jour t
 est ouverte. S'il y en a une, un bandeau apparaît sous la barre de titre. Rien n'est téléchargé avant
 votre clic.
 
-1. Cliquez sur **Update and restart**. Le bandeau affiche le téléchargement (~600 Mo) ; **Cancel**
-   l'arrête.
+1. Cliquez sur **Update and restart**. Le bandeau affiche le téléchargement ; **Cancel** l'arrête.
 2. L'application se ferme, une petite fenêtre « Installing » s'affiche pendant une minute environ,
    puis la nouvelle version s'ouvre.
+
+Une mise à jour ne télécharge que les parties modifiées, souvent quelques Mo, et au plus l'installeur
+entier (~600 Mo). Pour cela, l'application garde son dernier installeur dans
+`%LOCALAPPDATA%\clipreframe-updater`. Si vous supprimez ce dossier, la mise à jour suivante sera
+simplement complète. La désinstallation le supprime.
 
 **Si un clip est ouvert**, le bouton devient **Download update** : vous continuez à travailler. À la
 fin du téléchargement, l'application attend que vous cliquiez sur **Restart and update**. Exportez
