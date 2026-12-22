@@ -1,6 +1,6 @@
 @echo off
 setlocal
-REM Builds the portable ClipReframe executable into release\.
+REM Builds the ClipReframe installer and portable executable into release\.
 REM Usage:  build.bat            (install deps, fetch binaries if missing, check, package)
 REM         build.bat --skip-check   skip lint/typecheck/tests
 REM         set WHISPER_MODEL=medium before running to bundle a different model.

@@ -5,14 +5,24 @@ on:
     tags: ['v*']
 
 permissions:
-  contents: write # create the GitHub Release and upload the exe
+  contents: write # create the GitHub Release and upload the files
 
 jobs:
   build:
-    name: Build portable exe
+    name: Build, sign and publish
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v7
+
+      # The app compares its own version with the tag, so the two must never differ.
+      - name: Check that the tag matches package.json
+        shell: bash
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match package.json version $version"
+            exit 1
+          fi
 
       - uses: pnpm/action-setup@v6
 
@@ -32,6 +42,11 @@ jobs:
 
       - name: Package
         run: pnpm dist
+
+      - name: Check the packages and sign latest.yml
+        env:
+          UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
+        run: pnpm sign-release
 
       - name: Extract this version's changelog section
         id: notes
@@ -54,5 +69,9 @@ jobs:
           name: ClipReframe ${{ github.ref_name }}
           body_path: release-notes.md
           generate_release_notes: true
-          files: release/*.exe
+          files: |
+            release/*-setup.exe
+            release/*-portable.exe
+            release/latest.yml
+            release/latest.yml.sig
           fail_on_unmatched_files: true

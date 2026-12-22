@@ -1,7 +1,7 @@
 # Third-party software
 
-ClipReframe itself is released under the MIT licence (see [LICENSE](LICENSE)). The portable
-executable additionally bundles the following third-party components, unmodified, in its
+ClipReframe itself is released under the MIT licence (see [LICENSE](LICENSE)). The installer
+and the portable executable additionally bundle the following third-party components, unmodified, in its
 `resources/bin` folder. They are downloaded at build time by `scripts/fetch-binaries.mjs` and are
 run as **separate processes**; the ClipReframe code does not link against them.
 
