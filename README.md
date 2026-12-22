@@ -5,7 +5,8 @@
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
 
 Turn a 16:9 gameplay + webcam clip into a 1080×1920 vertical video for TikTok and YouTube Shorts.
-Everything runs offline on your PC — your videos never leave it.
+Everything runs on your PC: your videos never leave it. The app only goes online to look for
+[updates](#updates), and you can turn that off.
 
 See **[HOW-TO-USE.md](HOW-TO-USE.md)** for the user guide (**[version française](HOW-TO-USE.fr.md)**).
 
@@ -27,18 +28,43 @@ See **[HOW-TO-USE.md](HOW-TO-USE.md)** for the user guide (**[version française
 - Export: single MP4 — H.264 High, yuv420p, AAC 48 kHz, `+faststart` — valid for both platforms; encoded on the GPU
   (NVENC / AMF / Quick Sync) when one works, x264 CRF 17 otherwise.
 
-Ships as a single portable Windows `.exe`; nothing to install.
+Ships as a Windows installer that updates itself, and as a single portable `.exe`.
 
 ## Download
 
-Grab `ClipReframe-<version>-portable.exe` from the
-[latest release](https://github.com/Istalry/ClipReframe/releases/latest) and run it. On first launch
-it extracts its bundled ffmpeg / whisper runtime into `%TEMP%\ClipReframe` (kept between runs,
-safe to delete).
+Pick one file from the
+[latest release](https://github.com/Istalry/ClipReframe/releases/latest):
 
-The executable is **not code-signed** (certificates cost money), so Windows SmartScreen shows
+| File                                 | Choose it to                                                                     |
+| ------------------------------------ | -------------------------------------------------------------------------------- |
+| `ClipReframe-<version>-setup.exe`    | Install the app for your Windows account, no admin rights. Updates in one click. |
+| `ClipReframe-<version>-portable.exe` | Run the app without installing it. You download each new version by hand.        |
+
+Both use the same configurations and settings, so you can move from one to the other. The portable
+exe extracts itself into `%TEMP%\ClipReframe` when it starts.
+
+**Coming from 0.1.x?** Those versions cannot update themselves. Install 0.2.0 or later by hand once;
+your configurations are kept.
+
+The files are **not code-signed** (certificates cost money), so Windows SmartScreen shows
 "Windows protected your PC" the first time: click **More info → Run anyway**. You can verify what
 you run by building it yourself with `build.bat` — the release workflow does exactly that.
+
+## Updates
+
+ClipReframe asks GitHub for the latest version when it starts, then once a day while it is open. A
+banner offers the new version, and nothing is downloaded before you click.
+
+- **What is contacted:** `api.github.com` for the check; `github.com` and its download servers
+  (`*.githubusercontent.com`) for the update itself.
+- **What is sent:** an ordinary web request, which shows GitHub your IP address. It carries no video,
+  no file name, no account and no identifier of your installation.
+- **How to turn it off:** switch off **Updates → Check automatically**, at the bottom of the left
+  sidebar. The app then goes online only when you click **Check now** or update.
+
+Every release is signed with ClipReframe's own Ed25519 key. The app verifies that signature before it
+downloads the installer, checks the downloaded file against it, and refuses anything else. See
+[SECURITY.md](SECURITY.md).
 
 ## Requirements
 
@@ -61,7 +87,7 @@ The app picks the largest `ggml-*.bin` present in `resources/bin`.
 > If Electron starts as plain Node (errors like "does not provide an export named 'BrowserWindow'"),
 > unset `ELECTRON_RUN_AS_NODE` in your shell first — some IDE terminals set it.
 
-## Build the portable executable
+## Build the installer and the portable executable
 
 ```bash
 pnpm dist          # or double-click build.bat (installs, fetches binaries, runs checks, packages)
@@ -69,9 +95,8 @@ pnpm dist          # or double-click build.bat (installs, fetches binaries, runs
 
 `build.bat --skip-check` skips lint/typecheck/tests.
 
-Produces `release/ClipReframe-<version>-portable.exe` (~600 MB with the `small` model). Copy that one
-file anywhere and run it. The bundled binaries are extracted into `%TEMP%\ClipReframe` on first
-launch (kept between runs).
+Produces `ClipReframe-<version>-setup.exe` and `ClipReframe-<version>-portable.exe` in `release/`
+(~600 MB each with the `small` model).
 
 ## Limitations
 
@@ -92,8 +117,8 @@ src/shared/    pure logic (geometry, ffmpeg graph, subtitles, presets, IPC contr
 src/main/      Electron main: services (ffmpeg, whisper, presets store), IPC handlers, media protocol
 src/preload/   typed contextBridge
 src/renderer/  React UI (Zustand stores, components, hooks)
-scripts/       fetch-binaries.mjs
-resources/     app icon; resources/bin/ holds the downloaded binaries (git-ignored)
+scripts/       fetch-binaries.mjs, sign-release.mjs
+resources/     app icon, installer script; resources/bin/ holds the downloaded binaries (git-ignored)
 ```
 
 ## Presets location
@@ -110,6 +135,6 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). Bug reports and feature requests go thro
 
 ClipReframe is released under the [MIT licence](LICENSE).
 
-The portable executable also bundles third-party software with its own licences — notably a
+The installer and the portable executable also bundle third-party software with its own licences — notably a
 **GPL v3** FFmpeg build (BtbN) and whisper.cpp (MIT), run as separate processes. See
 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) for the full list, versions and source links.

@@ -1,7 +1,8 @@
 # ClipReframe — Development Guidelines
 
 ClipReframe is a Windows desktop app that reframes a 16:9 gameplay + webcam clip into a
-1080×1920 (9:16) vertical video for TikTok / YouTube Shorts. It ships as a single portable `.exe`.
+1080×1920 (9:16) vertical video for TikTok / YouTube Shorts. It ships as a per-user
+installer that updates itself, and as a portable `.exe`.
 
 ## Commands
 
@@ -16,7 +17,7 @@ ClipReframe is a Windows desktop app that reframes a 16:9 gameplay + webcam clip
 | `pnpm test` / `test:watch` | Vitest                                                                                |
 | `pnpm format`              | Prettier                                                                              |
 | `pnpm build`               | Bundle main / preload / renderer into `out/`                                          |
-| `pnpm dist`                | Build + package the portable `.exe` into `release/`                                   |
+| `pnpm dist`                | Build + package the installer and the portable `.exe` into `release/`                 |
 
 Environment gotchas:
 
@@ -92,10 +93,33 @@ progress through `webContents.send` events declared in the IPC contract.
 
 1. Move the **Unreleased** entries of `CHANGELOG.md` under a `## [X.Y.Z] - YYYY-MM-DD` heading
    (add the compare/tag links at the bottom) and bump `version` in `package.json`.
-2. Commit, then `git tag -a vX.Y.Z -m "ClipReframe X.Y.Z"` and `git push origin vX.Y.Z`.
-3. `.github/workflows/release.yml` runs `pnpm check`, fetches the pinned binaries, packages the
-   portable exe and attaches it to a GitHub Release whose body is that CHANGELOG section. The
-   job fails if the section is missing.
+2. Commit, push `main`, wait for a green CI, then `git tag -a vX.Y.Z -m "ClipReframe X.Y.Z"` and `git push origin vX.Y.Z`.
+3. `.github/workflows/release.yml` refuses a tag that differs from the `package.json` version, runs
+   `pnpm check`, fetches the pinned binaries, packages the app and signs `latest.yml`. It then
+   publishes four files with that CHANGELOG section as the body: `…-setup.exe`, `…-portable.exe`,
+   `latest.yml` and `latest.yml.sig`. The job fails if the section or a file is missing.
+4. Never move a published tag or replace its files: installed copies may already have read them.
+   Publish the next patch version instead.
+
+### Updates and the signing key
+
+Installed copies ask GitHub for the latest release, then install it only if `latest.yml` is signed
+with ClipReframe's Ed25519 key.
+
+- **Code:** `src/shared/update/` (pure: versions, manifest, state, relaunch script),
+  `src/main/services/update/` (signature, feed, electron-updater, state machine),
+  `src/renderer/src/components/Updates/`.
+- **Private key:** the `UPDATE_SIGNING_KEY` secret of the repository, with a copy kept by the
+  maintainer outside it. Never print or commit it. Without it, no installed copy can be updated.
+- **Public key:** `UPDATE_PUBLIC_KEY` in `src/main/services/update/signature.ts`. Change it only in a
+  release signed with the old key. `scripts/sign-release.mjs` checks its signature against it.
+- **`electron-updater` stays a devDependency:** electron-vite then bundles it into main instead of
+  shipping it in `node_modules`.
+- **0.1.x copies have no updater.** Their users install 0.2.0 or later by hand, once.
+- **Test without a release:** package two versions with another `appId`, `productName` and package
+  `name` (`extraMetadata`), sign the newer `latest.yml` with `node scripts/sign-release.mjs <folder>`,
+  serve that folder on `127.0.0.1`, and start the older one with
+  `--update-feed=http://127.0.0.1:<port>`. The switch only accepts loopback addresses.
 
 Third-party binaries are pinned and checksum-verified in `scripts/fetch-binaries.mjs`; bumping
 ffmpeg/whisper means updating the tag, the asset name and the SHA-256 there, plus the versions in

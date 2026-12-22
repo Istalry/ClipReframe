@@ -18,7 +18,8 @@ pnpm check              # lint + typecheck + tests — must pass before every co
 If Electron starts as plain Node ("does not provide an export named 'BrowserWindow'"), your
 terminal exports `ELECTRON_RUN_AS_NODE=1`; unset it first.
 
-`build.bat` (or `pnpm dist`) produces the portable executable in `release/`.
+`build.bat` (or `pnpm dist`) produces the installer and the portable
+executable in `release/`.
 
 ## Project rules
 
@@ -45,5 +46,7 @@ it before touching the code. In short:
 
 1. Move the **Unreleased** section of `CHANGELOG.md` under a new version heading and bump
    `version` in `package.json`.
-2. Commit, then tag: `git tag -a vX.Y.Z -m "ClipReframe X.Y.Z"` and push the tag.
-3. The `release` workflow builds the portable exe and attaches it to the GitHub Release.
+2. Commit, then tag: `git tag -a vX.Y.Z -m "ClipReframe X.Y.Z"` and push the tag. The workflow
+   refuses a tag that differs from `version` in `package.json`.
+3. The `release` workflow builds the installer and the portable exe, signs `latest.yml` and attaches
+   the four files to the GitHub Release. [CLAUDE.md](CLAUDE.md) has the details.

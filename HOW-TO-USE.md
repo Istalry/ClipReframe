@@ -3,10 +3,20 @@
 > 🇫🇷 [Version française](HOW-TO-USE.fr.md)
 
 ClipReframe turns a 16:9 stream clip (gameplay + webcam) into a 1080×1920 vertical video ready for
-TikTok and YouTube Shorts. No install: run `ClipReframe-<version>-portable.exe`.
+TikTok and YouTube Shorts.
 
-> First launch takes ~20 s while the app unpacks itself into `%TEMP%\ClipReframe`.
-> Later launches are instant. You can delete that folder at any time; it is recreated.
+Get one of the two files from the
+[latest release](https://github.com/Istalry/ClipReframe/releases/latest):
+
+- **`ClipReframe-<version>-setup.exe`** installs the app for your Windows account, without admin
+  rights. It then updates in one click (see [Updates](#7-updates)).
+- **`ClipReframe-<version>-portable.exe`** runs without installing. It takes ~20 s to unpack itself
+  into `%TEMP%\ClipReframe`, and you download each new version by hand.
+
+Both share the same configurations and settings.
+
+> **Coming from 0.1.x?** Those versions cannot update themselves: install 0.2.0 or later by hand
+> once. Your configurations are kept, and you can then delete the old portable exe.
 
 ## 1. Open a clip
 
@@ -167,6 +177,26 @@ constant-quality setting. The selector next to **Export** switches between **GPU
 **CPU (x264)**; it is remembered per PC. If the GPU encoder fails mid-way the export is redone
 on the CPU automatically and a notice tells you. Speech recognition always runs on the CPU.
 
+## 7. Updates
+
+ClipReframe looks for a new version when it starts, then once a day while it is open. When there is
+one, a banner appears under the title bar. Nothing is downloaded before you click.
+
+1. Click **Update and restart**. The banner shows the download (~600 MB); **Cancel** stops it.
+2. The app closes, a small "Installing" window shows for about a minute, and the new version opens.
+
+**With a clip open**, the button reads **Download update**, so you can keep working. When the
+download ends, the app waits for you to click **Restart and update**. Export first: restarting closes
+the clip, and its subtitles and cuts are not saved. ClipReframe never restarts during an export or a
+transcription.
+
+**Later** hides the banner until the next start; **Show** in the **Updates** section, at the bottom
+of the left sidebar, brings it back. The same section shows your version, a **Check now** button and
+the **Check automatically** switch. With the switch off, the app never goes online unless you ask.
+
+The **portable** exe cannot replace itself, so its banner only offers **View release**. To get
+one-click updates, install the `setup.exe` once.
+
 ## Troubleshooting
 
 | Symptom                                                     | Cause / fix                                                                                                              |
@@ -174,6 +204,7 @@ on the CPU automatically and a notice tells you. Speech recognition always runs 
 | Red banner "Missing runtime files"                          | The `%TEMP%\ClipReframe                                                                                                  |
 | esourcesin` folder was deleted — relaunch the exe.          |
 | Video loads but shows black / won't play                    | Codec unsupported by Chromium (e.g. some HEVC/10-bit). Re-encode to H.264 first.                                         |
+| "Could not update" banner                                   | The banner gives the reason. **Try again**, or **View release** to download the installer by hand.                       |
 | "Outro video not found" after applying a preset             | The outro file moved. Pick it again.                                                                                     |
 | Subtitles in the wrong language                             | Set the spoken language before generating; `Auto-detect` can misfire on short clips.                                     |
 | Exported subtitles look slightly different from the preview | The preview is a CSS approximation of the renderer; sizes and positions match, outline rasterisation differs marginally. |

@@ -3,11 +3,21 @@
 > 🇬🇧 [English version](HOW-TO-USE.md)
 
 ClipReframe transforme un clip de stream 16:9 (gameplay + webcam) en vidéo verticale 1080×1920
-prête pour TikTok et YouTube Shorts. Rien à installer : lancez `ClipReframe-<version>-portable.exe`.
+prête pour TikTok et YouTube Shorts.
 
-> Le premier lancement prend ~20 s, le temps que l'application se décompresse dans
-> `%TEMP%\ClipReframe`. Les lancements suivants sont instantanés. Vous pouvez supprimer ce
-> dossier à tout moment, il sera recréé.
+Téléchargez l'un des deux fichiers de la
+[dernière version](https://github.com/Istalry/ClipReframe/releases/latest) :
+
+- **`ClipReframe-<version>-setup.exe`** installe l'application pour votre compte Windows, sans droits
+  d'administrateur. Elle se met ensuite à jour en un clic (voir [Mises à jour](#7-mises-à-jour)).
+- **`ClipReframe-<version>-portable.exe`** se lance sans installation. Il met ~20 s à se décompresser
+  dans `%TEMP%\ClipReframe`, et vous téléchargez chaque nouvelle version à la main.
+
+Les deux partagent les mêmes configurations et les mêmes réglages.
+
+> **Vous venez d'une version 0.1.x ?** Elle ne sait pas se mettre à jour : installez une fois la
+> version 0.2.0 ou une plus récente à la main. Vos configurations sont conservées, et vous pouvez
+> ensuite supprimer l'ancien exe portable.
 
 ## 1. Ouvrir un clip
 
@@ -188,6 +198,30 @@ processeur à qualité constante équivalente. Le sélecteur à côté d'**Expor
 route, l'export est refait sur le processeur automatiquement et un message vous prévient. La
 reconnaissance vocale tourne toujours sur le processeur.
 
+## 7. Mises à jour
+
+ClipReframe cherche une nouvelle version au démarrage, puis une fois par jour tant que l'application
+est ouverte. S'il y en a une, un bandeau apparaît sous la barre de titre. Rien n'est téléchargé avant
+votre clic.
+
+1. Cliquez sur **Update and restart**. Le bandeau affiche le téléchargement (~600 Mo) ; **Cancel**
+   l'arrête.
+2. L'application se ferme, une petite fenêtre « Installing » s'affiche pendant une minute environ,
+   puis la nouvelle version s'ouvre.
+
+**Si un clip est ouvert**, le bouton devient **Download update** : vous continuez à travailler. À la
+fin du téléchargement, l'application attend que vous cliquiez sur **Restart and update**. Exportez
+d'abord : le redémarrage ferme le clip, et ses sous-titres et ses coupures ne sont pas enregistrés.
+ClipReframe ne redémarre jamais pendant un export ou une transcription.
+
+**Later** masque le bandeau jusqu'au prochain démarrage ; **Show**, dans la section **Updates** en bas
+de la barre latérale gauche, le réaffiche. Cette section indique aussi votre version, avec un bouton
+**Check now** et l'interrupteur **Check automatically**. Une fois l'interrupteur désactivé,
+l'application ne se connecte plus à Internet sans que vous le demandiez.
+
+L'exe **portable** ne peut pas se remplacer lui-même : son bandeau ne propose que **View release**.
+Pour profiter des mises à jour en un clic, installez une fois le `setup.exe`.
+
 ## Dépannage
 
 | Symptôme                                                  | Cause / solution                                                                                                                 |
@@ -195,6 +229,7 @@ reconnaissance vocale tourne toujours sur le processeur.
 | Bandeau rouge « Missing runtime files »                   | Le dossier `%TEMP%\ClipReframe                                                                                                   |
 | esourcesin` a été supprimé — relancez l'exe.              |
 | La vidéo se charge mais reste noire / ne se lit pas       | Codec non pris en charge par Chromium (certains HEVC / 10 bits). Réencodez d'abord en H.264.                                     |
+| Bandeau « Could not update »                              | Le bandeau donne la raison. Cliquez sur **Try again**, ou sur **View release** pour télécharger l'installeur à la main.          |
 | « Outro video not found » après application d'un preset   | Le fichier de l'outro a été déplacé. Sélectionnez-le à nouveau.                                                                  |
 | Sous-titres dans la mauvaise langue                       | Réglez la langue parlée avant de générer ; `Auto-detect` peut se tromper sur les clips courts.                                   |
 | Les sous-titres exportés diffèrent légèrement de l'aperçu | L'aperçu est une approximation CSS du moteur de rendu ; tailles et positions concordent, le rendu du contour diffère à la marge. |
