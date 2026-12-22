@@ -6,6 +6,7 @@ import { VIDEO_ENCODER_LABELS, type VideoEncoder } from '@shared/export/encoders
 import type { ExportProgress, TranscribeProgress } from '@shared/types';
 
 import { invoke, newJobId, subscribe } from '../api';
+import { renderWatermarkPng } from '../lib/watermark';
 
 import { useAppStore } from './app';
 import { getSegments, useProjectStore } from './project';
@@ -73,6 +74,7 @@ export const useJobStore = create<JobState>((set, get) => ({
         encoder,
         trim: project.trim,
         segments: getSegments(project),
+        watermark: await renderWatermarkPng(project.settings.watermark),
       });
       set({ lastExportPath: outputPath });
       const toasts = useToastStore.getState();

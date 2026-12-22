@@ -8,15 +8,20 @@ import { containRect, overlayWindow } from '@shared/export/outro';
 import { getOutputRegions, toPixelRect } from '@shared/geometry/layout';
 import { toMediaUrl } from '@shared/media-url';
 import type { ProjectSettings, VideoInfo } from '@shared/types';
+import { watermarkTopAt } from '@shared/watermark/placement';
 
 import { useFitAspect } from '../../hooks/useFitAspect';
 import { useOverlaySync } from '../../hooks/useOverlaySync';
 import { useActiveSegment } from '../../hooks/useSegments';
+import { useWatermark, type Watermark } from '../../hooks/useWatermark';
+import { useAppStore } from '../../store/app';
 import { useOutroPreviewStore, selectOutroPreviewPath } from '../../store/outroPreview';
 import { usePlayerStore } from '../../store/player';
 import { useProjectStore } from '../../store/project';
 
+import { CoveredAreas } from './CoveredAreas';
 import { SubtitleOverlay } from './SubtitleOverlay';
+import { WatermarkHandle } from './WatermarkHandle';
 
 interface VerticalPreviewProps {
   source: VideoInfo;
@@ -29,6 +34,9 @@ function drawFrame(
   settings: ProjectSettings,
   source: VideoInfo,
   segments: readonly Segment[],
+  watermark: Watermark | null,
+  /** Source time of the first exported frame. */
+  exportStart: number,
   overlay: { video: HTMLVideoElement; start: number } | null,
 ): void {
   ctx.fillStyle = '#000';
@@ -51,6 +59,10 @@ function drawFrame(
       OUTPUT_WIDTH,
       region.height,
     );
+  }
+  if (watermark) {
+    const top = watermarkTopAt(watermark.placement, video.currentTime - exportStart);
+    ctx.drawImage(watermark.image, watermark.placement.x, top);
   }
   // The outro is composited on top, letterboxed exactly like ffmpeg's decrease + pad does.
   if (overlay && video.currentTime >= overlay.start && overlay.video.readyState >= 2) {
@@ -86,16 +98,21 @@ export function VerticalPreview({ source }: VerticalPreviewProps): ReactNode {
     ? overlayWindow(source.duration, outroInfo.duration, trim).start
     : 0;
   useOverlaySync({ current: video }, overlayRef, overlayStartTime, overlayActive && video !== null);
+  const watermark = useWatermark();
+  const exportStart = trim?.start ?? 0;
+  const showCoveredAreas = useAppStore((s) => s.showCoveredAreas);
   const playing = usePlayerStore((s) => s.playing);
   const currentTime = usePlayerStore((s) => s.currentTime);
 
   // Keep the latest settings in a ref so the rAF loop never closes over stale state.
   const settingsRef = useRef(settings);
   const segmentsRef = useRef(segments);
+  const watermarkRef = useRef(watermark);
   useLayoutEffect(() => {
     settingsRef.current = settings;
     segmentsRef.current = segments;
-  }, [settings, segments]);
+    watermarkRef.current = watermark;
+  }, [settings, segments, watermark]);
 
   // Redraw continuously while playing; otherwise once per relevant change (seek, rect drag).
   useEffect(() => {
@@ -113,6 +130,8 @@ export function VerticalPreview({ source }: VerticalPreviewProps): ReactNode {
           settingsRef.current,
           source,
           segmentsRef.current,
+          watermarkRef.current,
+          exportStart,
           overlayRef.current && overlayActive
             ? { video: overlayRef.current, start: overlayStartTime }
             : null,
@@ -148,7 +167,18 @@ export function VerticalPreview({ source }: VerticalPreviewProps): ReactNode {
     return () => {
       cancelAnimationFrame(raf);
     };
-  }, [video, playing, settings, segments, source, currentTime, overlayActive, overlayStartTime]);
+  }, [
+    video,
+    playing,
+    settings,
+    segments,
+    watermark,
+    exportStart,
+    source,
+    currentTime,
+    overlayActive,
+    overlayStartTime,
+  ]);
 
   const regions = getOutputRegions(segment.layout, settings.splitRatio);
   const splitY = segment.layout === 'split' ? (regions[0]?.height ?? 0) / OUTPUT_HEIGHT : null;
@@ -195,11 +225,20 @@ export function VerticalPreview({ source }: VerticalPreviewProps): ReactNode {
           height={OUTPUT_HEIGHT}
           className="block h-full w-full"
         />
+        {showCoveredAreas && <CoveredAreas scale={scale} />}
         {settings.subtitles.enabled && (
           <SubtitleOverlay
             cues={cues}
             style={settings.subtitles.style}
             currentTime={currentTime}
+            scale={scale}
+          />
+        )}
+        {watermark && (
+          <WatermarkHandle
+            image={watermark.image}
+            x={watermark.placement.x}
+            top={watermarkTopAt(watermark.placement, currentTime - exportStart)}
             scale={scale}
           />
         )}

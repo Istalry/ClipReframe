@@ -15,6 +15,7 @@ import { appendedOutroChains, outroPlacement, overlayOutroChains } from './outro
 import { hasAlphaChannel } from './pixel-format';
 import { trimmedDuration } from './trim';
 import { buildSegmentChains } from './video-chain';
+import { watermarkChain, type WatermarkInput } from './watermark-chain';
 
 export interface ExportArgsInput {
   source: VideoInfo;
@@ -36,6 +37,8 @@ export interface ExportArgsInput {
   trim?: TrimRange | null | undefined;
   /** Per-segment layouts; empty or absent = one segment using `settings.layout`. */
   segments?: readonly Segment[] | undefined;
+  /** Drawn over the clip, under an overlay outro and the subtitles; never over an appended outro. */
+  watermark?: WatermarkInput | null | undefined;
 }
 
 /**
@@ -70,9 +73,17 @@ function buildMainVideoChain(input: ExportArgsInput, fps: number, overlay: strin
     ? `subtitles=${subtitlesFile}:fontsdir='${escapeFilterPath(fontsDir)}'`
     : null;
 
-  if (overlay.length > 0) {
-    chains.push(`[stacked]fps=${fmt(fps)},format=yuv420p[base]`, ...overlay);
-    chains.push(`[ov]${subtitles ?? 'null'}[vmain]`);
+  const { watermark } = input;
+  if (watermark || overlay.length > 0) {
+    const clip = `[stacked]fps=${fmt(fps)},format=yuv420p`;
+    if (watermark) {
+      // The image is the last input, after the outro when there is one.
+      chains.push(`${clip}[clip]`, watermarkChain(input.outro ? 2 : 1, watermark.placement));
+    } else {
+      chains.push(`${clip}[base]`);
+    }
+    chains.push(...overlay);
+    chains.push(`[${overlay.length > 0 ? 'ov' : 'base'}]${subtitles ?? 'null'}[vmain]`);
     return chains;
   }
   const post = [`fps=${fmt(fps)}`, 'format=yuv420p', ...(subtitles ? [subtitles] : [])];
@@ -148,6 +159,9 @@ export function buildExportArgs(input: ExportArgsInput): string[] {
   args.push('-i', input.source.path);
   if (input.outro) {
     args.push('-i', input.outro.path);
+  }
+  if (input.watermark) {
+    args.push('-i', input.watermark.file);
   }
   args.push(
     '-filter_complex',

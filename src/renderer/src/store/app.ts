@@ -29,9 +29,12 @@ export interface AppState {
   /** GPU encoders that passed the start-up probe; null until the main process answered. */
   hardwareEncoders: VideoEncoder[] | null;
   encoderPreference: EncoderPreference;
+  /** Shade what TikTok and Shorts draw over, in the preview only. */
+  showCoveredAreas: boolean;
 
   loadCapabilities: () => Promise<void>;
   setEncoderPreference: (preference: EncoderPreference) => void;
+  setShowCoveredAreas: (show: boolean) => void;
   /** Concrete encoder for the next export. */
   resolveEncoder: () => VideoEncoder;
 }
@@ -39,6 +42,7 @@ export interface AppState {
 export const useAppStore = create<AppState>((set, get) => ({
   hardwareEncoders: null,
   encoderPreference: readPreference(),
+  showCoveredAreas: false,
 
   loadCapabilities: async () => {
     try {
@@ -53,6 +57,10 @@ export const useAppStore = create<AppState>((set, get) => ({
   setEncoderPreference: (encoderPreference) => {
     writePreference(encoderPreference);
     set({ encoderPreference });
+  },
+
+  setShowCoveredAreas: (showCoveredAreas) => {
+    set({ showCoveredAreas });
   },
 
   resolveEncoder: () => resolveEncoder(get().encoderPreference, get().hardwareEncoders ?? []),

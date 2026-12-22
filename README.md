@@ -23,6 +23,8 @@ See **[HOW-TO-USE.md](HOW-TO-USE.md)** for the user guide (**[version française
   of Whisper hallucinations, editable cues, fully styled (font, size, colours, outline, box, position), current-word
   highlight (box / text colour / outline colour, adjustable box padding) and burned in.
 - Multi-track recordings (OBS mic / Discord / game): pick which tracks feed the subtitles and which are mixed into the export.
+- Optional watermark: your YouTube and / or Twitch name over the clip, so re-posted copies still lead to you. Five styles,
+  adjustable height, size and opacity, and it can change height every few seconds to be harder to crop out.
 - Optional call-to-action outro (drop or pick a vertical video), appended after the clip or composited on top of its
   last seconds for a transparent end card (shown live in the preview).
 - Export: single MP4 — H.264 High, yuv420p, AAC 48 kHz, `+faststart` — valid for both platforms; encoded on the GPU
@@ -53,7 +55,8 @@ you run by building it yourself with `build.bat` — the release workflow does e
 ## Updates
 
 ClipReframe asks GitHub for the latest version when it starts, then once a day while it is open. A
-banner offers the new version, and nothing is downloaded before you click.
+banner offers the new version, and nothing is downloaded before you click. An update downloads only the
+parts that changed.
 
 - **What is contacted:** `api.github.com` for the check; `github.com` and its download servers
   (`*.githubusercontent.com`) for the update itself.
@@ -113,7 +116,7 @@ Produces `ClipReframe-<version>-setup.exe` and `ClipReframe-<version>-portable.e
 See [CLAUDE.md](CLAUDE.md) for the architecture, coding standards and contribution rules.
 
 ```
-src/shared/    pure logic (geometry, ffmpeg graph, subtitles, presets, IPC contract) — unit-tested
+src/shared/    pure logic (geometry, ffmpeg graph, subtitles, watermark, presets, IPC contract) — unit-tested
 src/main/      Electron main: services (ffmpeg, whisper, presets store), IPC handlers, media protocol
 src/preload/   typed contextBridge
 src/renderer/  React UI (Zustand stores, components, hooks)

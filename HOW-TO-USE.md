@@ -9,7 +9,7 @@ Get one of the two files from the
 [latest release](https://github.com/Istalry/ClipReframe/releases/latest):
 
 - **`ClipReframe-<version>-setup.exe`** installs the app for your Windows account, without admin
-  rights. It then updates in one click (see [Updates](#7-updates)).
+  rights. It then updates in one click (see [Updates](#8-updates)).
 - **`ClipReframe-<version>-portable.exe`** runs without installing. It takes ~20 s to unpack itself
   into `%TEMP%\ClipReframe`, and you download each new version by hand.
 
@@ -104,7 +104,7 @@ automatically; the trim is per clip and not part of a configuration.
 ## 3. Configurations (presets)
 
 Left sidebar. A configuration stores the layout, both rectangles, the split ratio, the subtitle
-settings/style and the outro.
+settings/style, the watermark and the outro.
 
 - **New** → name it → **Save**: stores the current settings.
 - Click a configuration to **apply** it to the current clip.
@@ -140,7 +140,36 @@ Presets live in `%APPDATA%\ClipReframe\presets.json`; copy that file to move the
 Subtitles are **burned into** the video (they are part of the picture), which is what TikTok and
 Shorts need for autoplay-without-sound.
 
-## 5. Outro / call to action (optional)
+## 5. Watermark (optional)
+
+Shows your channel name on the clip, so a copy re-posted by someone else still leads to you.
+
+1. In the **Watermark** panel, turn on **YouTube**, **Twitch** or both, and type each name. The logo
+   sits on the left and the name on the right; with both on, YouTube goes above Twitch.
+2. Pick a **style** with the **‹ ›** arrows:
+
+   | Style       | Look                                                      |
+   | ----------- | --------------------------------------------------------- |
+   | **Classic** | Colour logo, white text with a dark edge (default)        |
+   | **Pill**    | The same on a dark see-through capsule, readable anywhere |
+   | **Badge**   | White on solid YouTube red and Twitch purple              |
+   | **Card**    | Coloured logo tile with a white name plate                |
+   | **Mono**    | All white with a soft dark edge, the most discreet        |
+
+3. Set the height by dragging the watermark in the preview or with **Vertical position**, then adjust
+   its **size** and **opacity**.
+
+**Show areas covered by TikTok and Shorts** shades, in the preview only, where both apps put their own
+buttons and text. Stay inside the green frame. A yellow warning tells you when the watermark would be
+covered or runs out of the picture, even with this switch off.
+
+**Move every 5 seconds** makes the watermark change between three heights during the clip, which makes
+it harder to crop or blur out. It starts at the height you chose.
+
+The watermark is burned into the clip, under the subtitles. It never appears over the outro. Every
+setting is saved in the configuration.
+
+## 6. Outro / call to action (optional)
 
 Drop a vertical video onto the **Outro** panel or click **Choose outro…**, then pick a
 **Placement**:
@@ -162,7 +191,7 @@ delete the original afterwards. Copies nobody references any more are cleaned up
 start. Configurations saved by 0.1.0 still point at the original file: pick the outro again once
 and save the configuration to switch them to a copy.
 
-## 6. Export
+## 7. Export
 
 Click **Export**, choose a folder. The file is named `<clip>_vertical.mp4` (the folder is
 remembered). A progress bar shows speed; **Cancel** stops and removes the partial file. When done
@@ -177,7 +206,7 @@ constant-quality setting. The selector next to **Export** switches between **GPU
 **CPU (x264)**; it is remembered per PC. If the GPU encoder fails mid-way the export is redone
 on the CPU automatically and a notice tells you. Speech recognition always runs on the CPU.
 
-## 7. Updates
+## 8. Updates
 
 ClipReframe looks for a new version when it starts, then once a day while it is open. When there is
 one, a banner appears under the title bar. Nothing is downloaded before you click.
@@ -205,8 +234,7 @@ one-click updates, install the `setup.exe` once.
 
 | Symptom                                                     | Cause / fix                                                                                                              |
 | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| Red banner "Missing runtime files"                          | The `%TEMP%\ClipReframe                                                                                                  |
-| esourcesin` folder was deleted — relaunch the exe.          |
+| Red banner "Missing runtime files"                          | The `%TEMP%\ClipReframe\resources\bin` folder was deleted — relaunch the exe.                                            |
 | Video loads but shows black / won't play                    | Codec unsupported by Chromium (e.g. some HEVC/10-bit). Re-encode to H.264 first.                                         |
 | "Could not update" banner                                   | The banner gives the reason. **Try again**, or **View release** to download the installer by hand.                       |
 | "Outro video not found" after applying a preset             | The outro file moved. Pick it again.                                                                                     |

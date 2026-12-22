@@ -44,11 +44,12 @@ export const usePresetStore = create<PresetState>((set, get) => ({
     if (!preset) {
       return;
     }
-    const { layout, splitRatio, webcamRect, gameplayRect, fillRect, subtitles, outro } = preset;
+    const { layout, splitRatio, webcamRect, gameplayRect, fillRect, subtitles, outro, watermark } =
+      preset;
     await useProjectStore
       .getState()
       .applySettings(
-        { layout, splitRatio, webcamRect, gameplayRect, fillRect, subtitles, outro },
+        { layout, splitRatio, webcamRect, gameplayRect, fillRect, subtitles, outro, watermark },
         id,
       );
   },

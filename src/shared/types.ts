@@ -121,6 +121,27 @@ export interface OutroSettings {
   mode: OutroPlacement;
 }
 
+export type WatermarkStyle = 'classic' | 'pill' | 'badge' | 'card' | 'mono';
+export type WatermarkPlatform = 'youtube' | 'twitch';
+
+export interface WatermarkChannel {
+  enabled: boolean;
+  text: string;
+}
+
+/** Channel names burned into the clip, so that a re-posted copy still names its author. */
+export interface WatermarkSettings extends Record<WatermarkPlatform, WatermarkChannel> {
+  style: WatermarkStyle;
+  /** Vertical centre, 0..1 of the output height. */
+  positionY: number;
+  /** Text height in output pixels. */
+  size: number;
+  /** 0..1 */
+  opacity: number;
+  /** Change height every few seconds, which makes it harder to crop or blur out. */
+  move: boolean;
+}
+
 export interface Preset {
   id: string;
   name: string;
@@ -133,6 +154,7 @@ export interface Preset {
   fillRect: Rect;
   subtitles: SubtitleSettings;
   outro: OutroSettings | null;
+  watermark: WatermarkSettings;
   createdAt: string;
   updatedAt: string;
 }
@@ -146,7 +168,14 @@ export interface TrimRange {
 /** Everything needed to produce one export. A preset is exactly this plus identity fields. */
 export type ProjectSettings = Pick<
   Preset,
-  'layout' | 'splitRatio' | 'webcamRect' | 'gameplayRect' | 'fillRect' | 'subtitles' | 'outro'
+  | 'layout'
+  | 'splitRatio'
+  | 'webcamRect'
+  | 'gameplayRect'
+  | 'fillRect'
+  | 'subtitles'
+  | 'outro'
+  | 'watermark'
 >;
 
 export interface ExportRequest {
@@ -160,6 +189,8 @@ export interface ExportRequest {
   trim: TrimRange | null;
   /** Per-segment layouts; a single segment behaves like a clip without cuts. */
   segments: Segment[];
+  /** The watermark drawn by the renderer as a PNG, null when there is none. */
+  watermark: Uint8Array<ArrayBuffer> | null;
 }
 
 export interface ExportProgress {

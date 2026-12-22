@@ -1,7 +1,8 @@
-import { Captions, Clapperboard, Plus, Save, Star, Trash2 } from 'lucide-react';
+import { Captions, Clapperboard, Plus, Save, Stamp, Star, Trash2 } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 
 import type { Preset } from '@shared/types';
+import { watermarkEntries } from '@shared/watermark/placement';
 
 import { usePresetStore } from '../../store/presets';
 import { useProjectStore } from '../../store/project';
@@ -55,6 +56,9 @@ function PresetRow({
           <span>{preset.layout === 'split' ? 'Split' : 'Fill'}</span>
           {preset.subtitles.enabled && <Captions size={11} aria-label="Subtitles" />}
           {preset.outro && <Clapperboard size={11} aria-label="Outro" />}
+          {watermarkEntries(preset.watermark).length > 0 && (
+            <Stamp size={11} aria-label="Watermark" />
+          )}
         </div>
       </div>
       <button

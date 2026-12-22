@@ -9,7 +9,7 @@ Téléchargez l'un des deux fichiers de la
 [dernière version](https://github.com/Istalry/ClipReframe/releases/latest) :
 
 - **`ClipReframe-<version>-setup.exe`** installe l'application pour votre compte Windows, sans droits
-  d'administrateur. Elle se met ensuite à jour en un clic (voir [Mises à jour](#7-mises-à-jour)).
+  d'administrateur. Elle se met ensuite à jour en un clic (voir [Mises à jour](#8-mises-à-jour)).
 - **`ClipReframe-<version>-portable.exe`** se lance sans installation. Il met ~20 s à se décompresser
   dans `%TEMP%\ClipReframe`, et vous téléchargez chaque nouvelle version à la main.
 
@@ -116,7 +116,7 @@ d'une configuration.
 ## 3. Configurations (presets)
 
 Colonne de gauche. Une configuration enregistre la mise en page, les deux rectangles, le ratio de
-séparation, les réglages et le style des sous-titres, ainsi que l'outro.
+séparation, les réglages et le style des sous-titres, le filigrane, ainsi que l'outro.
 
 - **New** → nommez-la → **Save** : enregistre les réglages actuels.
 - Cliquez sur une configuration pour l'**appliquer** au clip en cours.
@@ -156,7 +156,37 @@ transférer sur un autre PC.
 Les sous-titres sont **incrustés** dans la vidéo (ils font partie de l'image), ce qui est
 nécessaire sur TikTok et Shorts pour la lecture automatique sans son.
 
-## 5. Outro / appel à l'action (optionnel)
+## 5. Filigrane (optionnel)
+
+Affiche le nom de votre chaîne sur le clip : une copie republiée par quelqu'un d'autre mène toujours à
+vous.
+
+1. Dans le panneau **Watermark**, activez **YouTube**, **Twitch** ou les deux, puis tapez chaque nom.
+   Le logo est à gauche et le nom à droite ; avec les deux, YouTube est au-dessus de Twitch.
+2. Choisissez un **style** avec les flèches **‹ ›** :
+
+   | Style       | Aspect                                                      |
+   | ----------- | ----------------------------------------------------------- |
+   | **Classic** | Logo en couleur, texte blanc au bord sombre (par défaut)    |
+   | **Pill**    | Le même sur une capsule sombre translucide, lisible partout |
+   | **Badge**   | Blanc sur fond rouge YouTube et violet Twitch               |
+   | **Card**    | Logo sur une case de couleur, nom sur une plaque blanche    |
+   | **Mono**    | Tout en blanc avec un léger bord sombre, le plus discret    |
+
+3. Réglez la hauteur en faisant glisser le filigrane dans l'aperçu ou avec **Vertical position**, puis
+   ajustez sa taille (**Size**) et son opacité (**Opacity**).
+
+**Show areas covered by TikTok and Shorts** colore en rouge, dans l'aperçu seulement, les zones où ces deux
+applications placent leurs boutons et leurs textes. Restez dans le cadre vert. Un avertissement jaune
+vous prévient si le filigrane risque d'être couvert ou de sortir de l'image, même sans cette option.
+
+**Move every 5 seconds** fait alterner le filigrane entre trois hauteurs pendant le clip : il devient
+plus difficile à recadrer ou à flouter. Il commence à la hauteur choisie.
+
+Le filigrane est incrusté dans le clip, sous les sous-titres. Il n'apparaît jamais sur l'outro. Tous
+ses réglages sont enregistrés dans la configuration.
+
+## 6. Outro / appel à l'action (optionnel)
 
 Déposez une vidéo verticale sur le panneau **Outro** ou cliquez sur **Choose outro…**, puis
 choisissez un **Placement** :
@@ -181,7 +211,7 @@ n'utilise sont nettoyées au démarrage suivant. Les configurations enregistrée
 pointent encore vers le fichier d'origine : re-choisissez l'outro une fois et enregistrez la
 configuration pour passer à une copie.
 
-## 6. Export
+## 7. Export
 
 Cliquez sur **Export** et choisissez un dossier. Le fichier est nommé `<clip>_vertical.mp4` (le
 dossier est mémorisé). Une barre de progression affiche la vitesse ; **Cancel** interrompt et
@@ -198,7 +228,7 @@ processeur à qualité constante équivalente. Le sélecteur à côté d'**Expor
 route, l'export est refait sur le processeur automatiquement et un message vous prévient. La
 reconnaissance vocale tourne toujours sur le processeur.
 
-## 7. Mises à jour
+## 8. Mises à jour
 
 ClipReframe cherche une nouvelle version au démarrage, puis une fois par jour tant que l'application
 est ouverte. S'il y en a une, un bandeau apparaît sous la barre de titre. Rien n'est téléchargé avant
@@ -230,8 +260,7 @@ Pour profiter des mises à jour en un clic, installez une fois le `setup.exe`.
 
 | Symptôme                                                  | Cause / solution                                                                                                                 |
 | --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| Bandeau rouge « Missing runtime files »                   | Le dossier `%TEMP%\ClipReframe                                                                                                   |
-| esourcesin` a été supprimé — relancez l'exe.              |
+| Bandeau rouge « Missing runtime files »                   | Le dossier `%TEMP%\ClipReframe\resources\bin` a été supprimé — relancez l'exe.                                                   |
 | La vidéo se charge mais reste noire / ne se lit pas       | Codec non pris en charge par Chromium (certains HEVC / 10 bits). Réencodez d'abord en H.264.                                     |
 | Bandeau « Could not update »                              | Le bandeau donne la raison. Cliquez sur **Try again**, ou sur **View release** pour télécharger l'installeur à la main.          |
 | « Outro video not found » après application d'un preset   | Le fichier de l'outro a été déplacé. Sélectionnez-le à nouveau.                                                                  |

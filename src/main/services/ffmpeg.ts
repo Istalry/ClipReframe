@@ -9,8 +9,11 @@ import {
   totalOutputDuration,
 } from '@shared/export/filtergraph';
 import { applyTrimToCues } from '@shared/export/trim';
+import type { WatermarkInput } from '@shared/export/watermark-chain';
 import { buildAss } from '@shared/subtitles/ass';
 import type { ExportProgress, ExportRequest } from '@shared/types';
+import { watermarkPlacement } from '@shared/watermark/placement';
+import { readPngSize } from '@shared/watermark/png';
 
 import { getBinaryPath, getSystemFontsDir } from '../binaries';
 import { createLogger } from '../logger';
@@ -34,6 +37,26 @@ export interface ExportResult {
 }
 
 const SUBTITLES_FILE = 'subs.ass';
+const WATERMARK_FILE = 'watermark.png';
+
+/** Save the image the renderer drew next to the subtitles, for ffmpeg to read. */
+async function writeWatermark(
+  request: ExportRequest,
+  folder: string,
+): Promise<WatermarkInput | null> {
+  if (!request.watermark) {
+    return null;
+  }
+  const size = readPngSize(request.watermark);
+  if (!size) {
+    throw new AppError('EXPORT_FAILED', 'The watermark image is not a PNG');
+  }
+  await writeFile(join(folder, WATERMARK_FILE), request.watermark);
+  return {
+    file: WATERMARK_FILE,
+    placement: watermarkPlacement(request.settings.watermark, size.height),
+  };
+}
 
 /** Runs one export end to end. Throws `AppError` with EXPORT_FAILED / EXPORT_CANCELLED. */
 export async function runExport(options: ExportJobOptions): Promise<ExportResult> {
@@ -49,6 +72,8 @@ export async function runExport(options: ExportJobOptions): Promise<ExportResult
       );
       await writeFile(join(temp.path, SUBTITLES_FILE), ass, 'utf8');
     }
+
+    const watermark = await writeWatermark(request, temp.path);
 
     const total = Math.max(
       0.01,
@@ -71,6 +96,7 @@ export async function runExport(options: ExportJobOptions): Promise<ExportResult
         encoder,
         trim: request.trim,
         segments: request.segments,
+        watermark,
       });
       let block: string[] = [];
       await run(getBinaryPath('ffmpeg'), args, {

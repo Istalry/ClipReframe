@@ -167,6 +167,37 @@ export function NumberInput({
   );
 }
 
+interface TextInputProps {
+  value: string;
+  label: string;
+  placeholder?: string;
+  maxLength?: number;
+  onChange: (value: string) => void;
+}
+
+export function TextInput({
+  value,
+  label,
+  placeholder,
+  maxLength,
+  onChange,
+}: TextInputProps): ReactNode {
+  return (
+    <input
+      type="text"
+      aria-label={label}
+      value={value}
+      placeholder={placeholder}
+      maxLength={maxLength}
+      spellCheck={false}
+      onChange={(e) => {
+        onChange(e.target.value);
+      }}
+      className="bg-panel-2 border-border text-text placeholder:text-muted h-8 w-full rounded-md border px-2 text-sm"
+    />
+  );
+}
+
 interface ColorInputProps {
   value: string;
   onChange: (value: string) => void;

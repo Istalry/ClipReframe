@@ -39,6 +39,9 @@ import type {
   SubtitleStyle,
   TrimRange,
   VideoInfo,
+  WatermarkPlatform,
+  WatermarkChannel,
+  WatermarkSettings,
 } from '@shared/types';
 
 import { invoke } from '../api';
@@ -87,6 +90,8 @@ export interface ProjectState {
   selectRect: (kind: RegionKind | null) => void;
   updateSubtitles: (patch: Partial<Omit<SubtitleSettings, 'style'>>) => void;
   updateStyle: (patch: Partial<SubtitleStyle>) => void;
+  updateWatermark: (patch: Partial<Omit<WatermarkSettings, WatermarkPlatform>>) => void;
+  updateWatermarkChannel: (platform: WatermarkPlatform, patch: Partial<WatermarkChannel>) => void;
   setCues: (cues: SubtitleCue[]) => void;
   updateCue: (id: string, patch: Partial<Omit<SubtitleCue, 'id'>>) => void;
   deleteCue: (id: string) => void;
@@ -283,6 +288,17 @@ export const useProjectStore = create<ProjectState>((set, get) => {
       patchSettings((s) => ({
         ...s,
         subtitles: { ...s.subtitles, style: { ...s.subtitles.style, ...patch } },
+      }));
+    },
+
+    updateWatermark: (patch) => {
+      patchSettings((s) => ({ ...s, watermark: { ...s.watermark, ...patch } }));
+    },
+
+    updateWatermarkChannel: (platform, patch) => {
+      patchSettings((s) => ({
+        ...s,
+        watermark: { ...s.watermark, [platform]: { ...s.watermark[platform], ...patch } },
       }));
     },
 

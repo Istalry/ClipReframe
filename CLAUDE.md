@@ -35,7 +35,7 @@ Electron has three isolated processes; each has its own folder under `src/`:
 - `src/preload/` — the only bridge. Exposes a typed `window.api` through `contextBridge`.
 - `src/renderer/` — React UI. **Never** imports Node modules; it only talks to `window.api`.
 - `src/shared/` — **pure** TypeScript used by all three: geometry, ffmpeg filtergraph builder,
-  ASS subtitle generator, Whisper JSON parser + clean-up, preset schema, IPC contract.
+  ASS subtitle generator, watermark layout, Whisper JSON parser + clean-up, preset schema, IPC contract.
   No `node:*`, no `electron`, no DOM access, no side effects. Everything here is unit-tested.
 
 Data flow: renderer → `window.api.<domain>.<method>()` → preload → `ipcRenderer.invoke` →
@@ -51,7 +51,9 @@ progress through `webContents.send` events declared in the IPC contract.
 4. Every file read from disk (presets, whisper output, progress) is parsed through a zod schema.
 5. Every child process is spawned through `src/main/services/process.ts` (cancellable, stderr
    captured, typed errors). Never call `child_process` directly elsewhere.
-6. Rectangles are stored **normalized** (0..1 relative to the source frame). Convert to pixels only
+6. The watermark is drawn once, in `renderer/src/lib/watermark.ts`. The preview and the export both use
+   that image and `shared/watermark/placement.ts`, so never add a second way to draw or place it.
+7. Rectangles are stored **normalized** (0..1 relative to the source frame). Convert to pixels only
    in the export builder and the preview drawing code.
 
 ## Coding standards

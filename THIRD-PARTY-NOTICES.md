@@ -35,6 +35,12 @@ Electron (MIT, https://github.com/electron/electron) and the JavaScript dependen
 `package.json` are bundled in the application archive. Run `pnpm licenses list` in the repository
 to print every package and its licence.
 
+## YouTube and Twitch logos
+
+The logo shapes drawn in the watermark come from Simple Icons (CC0 1.0,
+https://github.com/simple-icons/simple-icons). YouTube is a trademark of Google LLC and Twitch is a
+trademark of Twitch Interactive, Inc. ClipReframe is not affiliated with either company.
+
 ## Application icon
 
 `resources/icon.ico` was generated for this project by its author and is covered by the project's

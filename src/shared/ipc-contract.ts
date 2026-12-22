@@ -72,6 +72,9 @@ const trimRangeSchema = z
   .object({ start: z.number().nonnegative(), end: z.number().nonnegative() })
   .refine((t) => t.end > t.start, 'Trim end must be after its start');
 const videoEncoder = z.enum(VIDEO_ENCODERS);
+const watermarkImage = z
+  .instanceof(Uint8Array)
+  .refine((bytes) => bytes.length <= 8 * 1024 * 1024, 'The watermark image is too large');
 
 // ---------------------------------------------------------------------------------------------
 // Request/response channels (ipcRenderer.invoke ↔ ipcMain.handle)
@@ -209,6 +212,7 @@ export const invokeContract = {
       encoder: videoEncoder,
       trim: trimRangeSchema.nullable(),
       segments: z.array(segmentSchema),
+      watermark: watermarkImage.nullable(),
     }),
     response: z.object({ outputPath: z.string(), encoder: videoEncoder }),
   },

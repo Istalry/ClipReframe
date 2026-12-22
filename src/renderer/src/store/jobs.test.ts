@@ -73,7 +73,10 @@ describe('startExport', () => {
     await useJobStore.getState().startExport('D:\\out.mp4');
     expect(invoke).toHaveBeenCalledWith(
       'export:start',
-      expect.objectContaining({ audio: { transcribeTracks: [0, 1], exportTracks: [0, 1] } }),
+      expect.objectContaining({
+        audio: { transcribeTracks: [0, 1], exportTracks: [0, 1] },
+        watermark: null,
+      }),
     );
   });
 });

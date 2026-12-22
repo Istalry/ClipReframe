@@ -17,6 +17,7 @@ import { Button } from './components/ui/Button';
 import { UpdateBanner } from './components/Updates/UpdateBanner';
 import { UpdatePanel } from './components/Updates/UpdatePanel';
 import { VerticalPreview } from './components/VerticalPreview/VerticalPreview';
+import { WatermarkPanel } from './components/WatermarkPanel/WatermarkPanel';
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
 import { useOutroPreview } from './hooks/useOutroPreview';
 import { usePreviewMix } from './hooks/usePreviewMix';
@@ -140,6 +141,7 @@ export function App(): ReactNode {
           <LayoutPanel />
           {source && <SegmentsPanel />}
           <SubtitlePanel />
+          <WatermarkPanel />
           <OutroPanel />
         </aside>
       </div>

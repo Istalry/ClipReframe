@@ -39,6 +39,7 @@ const request = (overrides: Partial<ExportRequest> = {}): ExportRequest => ({
   encoder: 'libx264',
   trim: null,
   segments: [],
+  watermark: null,
   ...overrides,
 });
 
@@ -91,6 +92,37 @@ describe('runExport', () => {
     expect(ass).toContain('Dialogue: 0,0:00:01.00,0:00:02.00,Default,,0,0,0,,Salut');
     const args = run.mock.calls[0]![1];
     expect(args.join(' ')).toContain('subtitles=subs.ass');
+  });
+
+  it('writes the watermark image and overlays it', async () => {
+    run.mockResolvedValue({ stdout: '', stderr: '' });
+    const png = new Uint8Array(24);
+    png.set([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+    png.set([0x49, 0x48, 0x44, 0x52], 12);
+    png.set([0, 0, 2, 0, 0, 0, 0, 148], 16);
+    await runExport({
+      jobId: 'w1',
+      request: request({ watermark: png }),
+      signal: new AbortController().signal,
+      onProgress: () => undefined,
+    });
+    expect(new Uint8Array(await readFile(join(tempRoot, 'watermark.png')))).toEqual(png);
+    const args = run.mock.calls[0]![1];
+    expect(args).toContain('watermark.png');
+    // 148 px image, 24 px margin: a 100 px drawing centred on 62 % of 1920.
+    expect(args.join(' ')).toContain("overlay=x=24:y='1116'");
+  });
+
+  it('refuses a watermark that is not a PNG', async () => {
+    await expect(
+      runExport({
+        jobId: 'w2',
+        request: request({ watermark: new Uint8Array([1, 2, 3]) }),
+        signal: new AbortController().signal,
+        onProgress: () => undefined,
+      }),
+    ).rejects.toMatchObject({ code: 'EXPORT_FAILED' });
+    expect(run).not.toHaveBeenCalled();
   });
 
   it('skips subtitles when enabled but there are no cues', async () => {

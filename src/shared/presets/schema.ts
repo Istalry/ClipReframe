@@ -16,6 +16,7 @@ import type {
   SubtitleHighlightMode,
   SubtitleStyle,
 } from '../types';
+import { createDefaultWatermark, watermarkSettingsSchema } from '../watermark/schema';
 
 const unit = z.number().min(0).max(1);
 const hexColor = z.string().regex(/^#[0-9a-fA-F]{6}$/, 'Expected #rrggbb');
@@ -80,6 +81,8 @@ const settingsFields = {
   fillRect: rectSchema.optional(),
   subtitles: subtitleSettingsSchema,
   outro: outroSettingsSchema,
+  // Added in 0.3.0; off in presets saved before it.
+  watermark: watermarkSettingsSchema.default(createDefaultWatermark),
 };
 
 interface LegacyRects {
@@ -166,6 +169,7 @@ export function createDefaultSettings(): ProjectSettings {
       style: { ...DEFAULT_SUBTITLE_STYLE },
     },
     outro: null,
+    watermark: createDefaultWatermark(),
   };
 }
 
