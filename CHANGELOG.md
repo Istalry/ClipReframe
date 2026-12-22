@@ -6,12 +6,36 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-22
+
+> **Coming from 0.1.x?** Those versions cannot update themselves. Download and run
+> `ClipReframe-0.2.0-setup.exe` by hand once; your configurations and settings are kept. Later versions
+> install in one click.
+
 ### Added
 
+- **One-click updates**: a banner offers each new version, downloads it on your click, installs it and
+  opens the app again. The app only installs releases signed with ClipReframe's own key, and never
+  restarts during an export or a transcription. With a clip open, it asks before it restarts.
+- **Installer** (`ClipReframe-<version>-setup.exe`), for one Windows account and without admin rights.
+  The portable exe is still published; it announces new versions but cannot install them.
+- **Updates** section at the bottom of the left sidebar: current version, **Check now**, and a switch
+  that turns the automatic check off.
 - **Per-segment framing**: moving or resizing the boxes while the playhead sits inside a segment
   gives that segment its own framing, and a **↺** button in the Segments panel drops it again.
   Segments nobody reframed keep following the clip, so configurations and clips without cuts
   behave exactly as before. The webcam height stays shared by the whole clip.
+
+### Changed
+
+- ClipReframe now goes online: it asks GitHub for the latest version at start, then once a day while
+  it is open. The request says nothing about you or your files, and **Check automatically** turns it
+  off. Your videos still never leave your PC.
+
+### Fixed
+
+- The app now declares to Windows the same identity as its shortcuts, so a pinned ClipReframe and its
+  open window share one taskbar button.
 
 ## [0.1.3] - 2026-09-22
 
@@ -100,7 +124,8 @@ First public release.
   one-click packaging; binaries pinned and checksum-verified at fetch time.
 - English and French user guides.
 
-[Unreleased]: https://github.com/Istalry/ClipReframe/compare/v0.1.3...HEAD
+[Unreleased]: https://github.com/Istalry/ClipReframe/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/Istalry/ClipReframe/compare/v0.1.3...v0.2.0
 [0.1.3]: https://github.com/Istalry/ClipReframe/compare/v0.1.2...v0.1.3
 [0.1.2]: https://github.com/Istalry/ClipReframe/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/Istalry/ClipReframe/compare/v0.1.0...v0.1.1
