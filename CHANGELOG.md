@@ -6,10 +6,13 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-22
+
 ### Changed
 
 - Updates download only the parts that changed instead of the whole installer: about 2 MB instead of
-  570 MB when only the app's own code changed. This starts with the update that follows this version.
+  570 MB when only the app's own code changed. The update to 0.2.1 itself is still a
+  full download; the ones after it are partial.
   The app keeps its last installer on disk for it (~600 MB), and uninstalling removes it.
 
 ## [0.2.0] - 2026-12-22
@@ -131,7 +134,8 @@ First public release.
   one-click packaging; binaries pinned and checksum-verified at fetch time.
 - English and French user guides.
 
-[Unreleased]: https://github.com/Istalry/ClipReframe/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/Istalry/ClipReframe/compare/v0.2.1...HEAD
+[0.2.1]: https://github.com/Istalry/ClipReframe/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/Istalry/ClipReframe/compare/v0.1.3...v0.2.0
 [0.1.3]: https://github.com/Istalry/ClipReframe/compare/v0.1.2...v0.1.3
 [0.1.2]: https://github.com/Istalry/ClipReframe/compare/v0.1.1...v0.1.2
