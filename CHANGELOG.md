@@ -6,11 +6,14 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-22
+
 ### Added
 
 - **Command line** (`clipreframe-cli.cmd`, next to the installed app) for scripts and AI assistants:
   `probe`, `check`, `frame`, `render`, `transcribe`, `configs` and `settings`. It prints JSON and gives the
-  same video as the app. See [docs/CLI.md](docs/CLI.md).
+  same video as the app. See the
+  [guide](https://github.com/Istalry/ClipReframe/blob/main/docs/CLI.md).
 
 ## [0.3.0] - 2026-12-22
 
@@ -150,7 +153,8 @@ First public release.
   one-click packaging; binaries pinned and checksum-verified at fetch time.
 - English and French user guides.
 
-[Unreleased]: https://github.com/Istalry/ClipReframe/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/Istalry/ClipReframe/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/Istalry/ClipReframe/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/Istalry/ClipReframe/compare/v0.2.1...v0.3.0
 [0.2.1]: https://github.com/Istalry/ClipReframe/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/Istalry/ClipReframe/compare/v0.1.3...v0.2.0
