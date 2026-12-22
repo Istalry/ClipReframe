@@ -33,6 +33,22 @@ export class PresetsStore {
     return new PresetsStore(join(userDataDir, 'presets.json'));
   }
 
+  /** Read without repairing: unlike `load`, an unreadable file is reported and left as it is. */
+  async peek(): Promise<PresetsFile> {
+    try {
+      return migratePresetsFile(JSON.parse(await readFile(this.filePath, 'utf8')));
+    } catch (err) {
+      if ((err as NodeJS.ErrnoException).code === 'ENOENT') {
+        return createEmptyPresetsFile();
+      }
+      throw new AppError(
+        'PRESETS_CORRUPT',
+        `Could not read the configurations in ${this.filePath}`,
+        err instanceof Error ? err.message : String(err),
+      );
+    }
+  }
+
   async load(): Promise<PresetsFile> {
     if (this.cache) {
       return this.cache;

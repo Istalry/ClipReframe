@@ -29,6 +29,8 @@ See **[HOW-TO-USE.md](HOW-TO-USE.md)** for the user guide (**[version française
   last seconds for a transparent end card (shown live in the preview).
 - Export: single MP4 — H.264 High, yuv420p, AAC 48 kHz, `+faststart` — valid for both platforms; encoded on the GPU
   (NVENC / AMF / Quick Sync) when one works, x264 CRF 17 otherwise.
+- Command line for scripts and AI assistants: check a layout, save single frames and render without opening the app
+  (see [docs/CLI.md](docs/CLI.md)).
 
 Ships as a Windows installer that updates itself, and as a single portable `.exe`.
 
@@ -81,6 +83,7 @@ pnpm install
 pnpm fetch-binaries     # downloads ffmpeg, ffprobe, whisper-cli and the whisper model (~700 MB, once)
 pnpm dev -- --watch     # app with hot reload; main-process changes restart Electron
 pnpm check              # lint + typecheck + tests
+pnpm build && pnpm cli  # command line, from the built app
 ```
 
 The default model is `small` (best accuracy/speed trade-off on CPU). `WHISPER_MODEL=medium pnpm fetch-binaries`
@@ -117,11 +120,11 @@ See [CLAUDE.md](CLAUDE.md) for the architecture, coding standards and contributi
 
 ```
 src/shared/    pure logic (geometry, ffmpeg graph, subtitles, watermark, presets, IPC contract) — unit-tested
-src/main/      Electron main: services (ffmpeg, whisper, presets store), IPC handlers, media protocol
+src/main/      Electron main: services (ffmpeg, whisper, presets store), IPC handlers, media protocol, command line
 src/preload/   typed contextBridge
 src/renderer/  React UI (Zustand stores, components, hooks)
 scripts/       fetch-binaries.mjs, sign-release.mjs
-resources/     app icon, installer script; resources/bin/ holds the downloaded binaries (git-ignored)
+resources/     app icon, installer script, command-line launcher; resources/bin/ holds the downloaded binaries (git-ignored)
 ```
 
 ## Presets location

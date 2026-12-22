@@ -6,6 +6,12 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+### Added
+
+- **Command line** (`clipreframe-cli.cmd`, next to the installed app) for scripts and AI assistants:
+  `probe`, `check`, `frame`, `render`, `transcribe`, `configs` and `settings`. It prints JSON and gives the
+  same video as the app. See [docs/CLI.md](docs/CLI.md).
+
 ## [0.3.0] - 2026-12-22
 
 ### Added

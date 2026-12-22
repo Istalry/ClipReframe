@@ -1,5 +1,4 @@
-import { rm, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { rm } from 'node:fs/promises';
 
 import { AppError } from '@shared/errors';
 import type { VideoEncoder } from '@shared/export/encoders';
@@ -8,16 +7,12 @@ import {
   parseProgressBlock,
   totalOutputDuration,
 } from '@shared/export/filtergraph';
-import { applyTrimToCues } from '@shared/export/trim';
-import type { WatermarkInput } from '@shared/export/watermark-chain';
-import { buildAss } from '@shared/subtitles/ass';
 import type { ExportProgress, ExportRequest } from '@shared/types';
-import { watermarkPlacement } from '@shared/watermark/placement';
-import { readPngSize } from '@shared/watermark/png';
 
-import { getBinaryPath, getSystemFontsDir } from '../binaries';
+import { getBinaryPath } from '../binaries';
 import { createLogger } from '../logger';
 
+import { prepareExport } from './export-inputs';
 import { run } from './process';
 import { createTempDir } from './temp';
 
@@ -36,45 +31,13 @@ export interface ExportResult {
   encoder: VideoEncoder;
 }
 
-const SUBTITLES_FILE = 'subs.ass';
-const WATERMARK_FILE = 'watermark.png';
-
-/** Save the image the renderer drew next to the subtitles, for ffmpeg to read. */
-async function writeWatermark(
-  request: ExportRequest,
-  folder: string,
-): Promise<WatermarkInput | null> {
-  if (!request.watermark) {
-    return null;
-  }
-  const size = readPngSize(request.watermark);
-  if (!size) {
-    throw new AppError('EXPORT_FAILED', 'The watermark image is not a PNG');
-  }
-  await writeFile(join(folder, WATERMARK_FILE), request.watermark);
-  return {
-    file: WATERMARK_FILE,
-    placement: watermarkPlacement(request.settings.watermark, size.height),
-  };
-}
-
 /** Runs one export end to end. Throws `AppError` with EXPORT_FAILED / EXPORT_CANCELLED. */
 export async function runExport(options: ExportJobOptions): Promise<ExportResult> {
   const { jobId, request, signal, onProgress } = options;
   const temp = await createTempDir('export');
 
   try {
-    const useSubtitles = request.settings.subtitles.enabled && request.cues.length > 0;
-    if (useSubtitles) {
-      const ass = buildAss(
-        applyTrimToCues(request.cues, request.trim),
-        request.settings.subtitles.style,
-      );
-      await writeFile(join(temp.path, SUBTITLES_FILE), ass, 'utf8');
-    }
-
-    const watermark = await writeWatermark(request, temp.path);
-
+    const input = await prepareExport(request, temp.path);
     const total = Math.max(
       0.01,
       totalOutputDuration(
@@ -85,19 +48,7 @@ export async function runExport(options: ExportJobOptions): Promise<ExportResult
       ),
     );
     const encode = async (encoder: VideoEncoder): Promise<void> => {
-      const args = buildExportArgs({
-        source: request.source,
-        settings: request.settings,
-        outro: request.outro,
-        audio: request.audio,
-        subtitlesFile: useSubtitles ? SUBTITLES_FILE : null,
-        fontsDir: getSystemFontsDir(),
-        outputPath: request.outputPath,
-        encoder,
-        trim: request.trim,
-        segments: request.segments,
-        watermark,
-      });
+      const args = buildExportArgs({ ...input, encoder });
       let block: string[] = [];
       await run(getBinaryPath('ffmpeg'), args, {
         cwd: temp.path,

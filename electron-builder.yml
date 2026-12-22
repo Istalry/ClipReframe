@@ -18,6 +18,10 @@ extraResources:
     to: LICENSE
   - from: THIRD-PARTY-NOTICES.md
     to: THIRD-PARTY-NOTICES.md
+extraFiles:
+  # Next to ClipReframe.exe. Its own name, because `clipreframe` alone would start the .exe.
+  - from: resources/clipreframe-cli.cmd
+    to: clipreframe-cli.cmd
 asar: true
 win:
   target:

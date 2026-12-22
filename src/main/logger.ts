@@ -1,9 +1,19 @@
 /* eslint-disable no-console */
 type Level = 'info' | 'warn' | 'error';
 
+let quiet = false;
+
+/** Keep stdout free for a command's result: only problems are logged, and to stderr. */
+export function logOnlyProblems(): void {
+  quiet = true;
+}
+
 const stamp = (): string => new Date().toISOString();
 
 function write(level: Level, scope: string, message: string, extra?: unknown): void {
+  if (quiet && level === 'info') {
+    return;
+  }
   const line = `${stamp()} [${level.toUpperCase()}] [${scope}] ${message}`;
   const fn = level === 'error' ? console.error : level === 'warn' ? console.warn : console.log;
   if (extra === undefined) {

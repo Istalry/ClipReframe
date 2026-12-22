@@ -56,6 +56,16 @@ describe('PresetsStore', () => {
     await expect(store.setDefault('nope')).rejects.toMatchObject({ code: 'PRESET_NOT_FOUND' });
   });
 
+  it('peeks without creating, resetting or backing up anything', async () => {
+    const store = PresetsStore.forUserData(dir);
+    expect((await store.peek()).presets).toEqual([]);
+    expect(await readdir(dir)).toEqual([]);
+    await writeFile(join(dir, 'presets.json'), '{ not json', 'utf8');
+    await expect(store.peek()).rejects.toMatchObject({ code: 'PRESETS_CORRUPT' });
+    expect(await readdir(dir)).toEqual(['presets.json']);
+    expect(await readFile(join(dir, 'presets.json'), 'utf8')).toBe('{ not json');
+  });
+
   it('backs up and resets a corrupt file', async () => {
     await writeFile(join(dir, 'presets.json'), '{ not json', 'utf8');
     const store = PresetsStore.forUserData(dir);

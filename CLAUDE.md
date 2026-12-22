@@ -15,9 +15,12 @@ installer that updates itself, and as a portable `.exe`.
 | `pnpm lint` / `lint:fix`   | ESLint (strict type-checked rules)                                                    |
 | `pnpm typecheck`           | `tsc --noEmit` for both the Node and the web tsconfig                                 |
 | `pnpm test` / `test:watch` | Vitest                                                                                |
+| `pnpm cli <command>`       | Command line, from the bundle `pnpm build` wrote (see `docs/CLI.md`)                  |
 | `pnpm format`              | Prettier                                                                              |
 | `pnpm build`               | Bundle main / preload / renderer into `out/`                                          |
 | `pnpm dist`                | Build + package the installer and the portable `.exe` into `release/`                 |
+
+To check a render, a frame or a layout, use the command line: `pnpm cli frame <video> --at 1,5 --out <folder>`.
 
 Environment gotchas:
 
@@ -41,6 +44,12 @@ Electron has three isolated processes; each has its own folder under `src/`:
 Data flow: renderer → `window.api.<domain>.<method>()` → preload → `ipcRenderer.invoke` →
 `src/main/ipc/<domain>.ts` → service → back. Long-running work (export, transcription) reports
 progress through `webContents.send` events declared in the IPC contract.
+
+**Command line** (`src/main/cli/`, started by `--cli`): `index.ts` picks it or `gui.ts`. It has no IPC and no
+window; it calls the same services, and `watermark.html` draws the watermark in a hidden page. Its JSON,
+error codes and exit codes are a public contract: add to them, do not change them. It must stay read-only
+for the user's data (`PresetsStore.peek`, never `load`) and offline. `export-inputs.ts` prepares the files
+for both exports and frames, so a new export feature reaches the command line by itself.
 
 ### Hard rules
 

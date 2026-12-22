@@ -23,5 +23,14 @@ export default defineConfig({
       },
     },
     plugins: [react(), tailwindcss()],
+    build: {
+      rollupOptions: {
+        input: {
+          index: resolve(__dirname, 'src/renderer/index.html'),
+          // Loaded by the command line only, to draw the watermark.
+          watermark: resolve(__dirname, 'src/renderer/watermark.html'),
+        },
+      },
+    },
   },
 });

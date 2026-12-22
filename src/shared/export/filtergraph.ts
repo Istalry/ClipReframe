@@ -147,22 +147,25 @@ export function buildFilterComplex(input: ExportArgsInput): string {
   return chains.join(';');
 }
 
+const BASE_ARGS = ['-hide_banner', '-loglevel', 'error', '-nostats', '-progress', 'pipe:1', '-y'];
+
+export function inputArgs(input: ExportArgsInput): string[] {
+  return [
+    ...BASE_ARGS,
+    // Input-side seeking: accurate for a re-encode, and the output timeline restarts at 0 so
+    // the (already shifted) subtitles line up.
+    ...(input.trim ? ['-ss', fmt(input.trim.start), '-to', fmt(input.trim.end)] : []),
+    '-i',
+    input.source.path,
+    ...(input.outro ? ['-i', input.outro.path] : []),
+    ...(input.watermark ? ['-i', input.watermark.file] : []),
+  ];
+}
+
 /** Complete ffmpeg argv (without the executable). Progress is emitted on stdout as key=value lines. */
 export function buildExportArgs(input: ExportArgsInput): string[] {
   const fps = pickOutputFps(input.source.fps);
-  const args = ['-hide_banner', '-loglevel', 'error', '-nostats', '-progress', 'pipe:1', '-y'];
-  if (input.trim) {
-    // Input-side seeking: accurate for a re-encode, and the output timeline restarts at 0 so
-    // the (already shifted) subtitles line up.
-    args.push('-ss', fmt(input.trim.start), '-to', fmt(input.trim.end));
-  }
-  args.push('-i', input.source.path);
-  if (input.outro) {
-    args.push('-i', input.outro.path);
-  }
-  if (input.watermark) {
-    args.push('-i', input.watermark.file);
-  }
+  const args = [...inputArgs(input)];
   args.push(
     '-filter_complex',
     buildFilterComplex(input),

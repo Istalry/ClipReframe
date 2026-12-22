@@ -1,13 +1,13 @@
 ﻿import { create } from 'zustand';
 
 import { defaultAudioSelection } from '@shared/audio';
+import { refitRects, refitSegments } from '@shared/cuts/refit';
 import { RECT_FIELD } from '@shared/cuts/segment-rects';
 import {
   activeSegmentIndex,
   addCut,
   clearSegmentRects,
   cutsOf,
-  mapSegmentRects,
   removeCut as removeSegmentCut,
   segmentsFromCuts,
   segmentsOf,
@@ -19,10 +19,6 @@ import {
 import { clampTrim, isWholeClip } from '@shared/export/trim';
 import {
   clampSplitRatio,
-  fitRectToAspect,
-  gameplayAspectFor,
-  getRegionAspect,
-  toNormalizedAspect,
   type FrameSize,
   type RectKind,
   type RegionKind,
@@ -123,33 +119,9 @@ const frameOf = (source: VideoInfo | null): FrameSize => source ?? DEFAULT_FRAME
 export const getSegments = (state: Pick<ProjectState, 'settings' | 'cuts'>): Segment[] =>
   segmentsOf(state.settings.layout, state.cuts);
 
-/** Normalised aspect the output region of each rect kind demands. */
-function rectAspect(kind: RectKind, splitRatio: number, frame: FrameSize): number {
-  if (kind === 'webcam') {
-    return toNormalizedAspect(getRegionAspect('split', splitRatio, 'webcam'), frame);
-  }
-  return gameplayAspectFor(kind === 'fill' ? 'fill' : 'split', splitRatio, frame);
-}
-
-/** Re-fit every rect to the aspect its output region demands (both layouts, always). */
-function refitRects(settings: ProjectSettings, frame: FrameSize): ProjectSettings {
-  const fit = (kind: RectKind, rect: Rect): Rect =>
-    fitRectToAspect(rect, rectAspect(kind, settings.splitRatio, frame));
-  return {
-    ...settings,
-    webcamRect: fit('webcam', settings.webcamRect),
-    gameplayRect: fit('gameplay', settings.gameplayRect),
-    fillRect: fit('fill', settings.fillRect),
-  };
-}
-
 /** The same re-fit for the segments that carry their own framing. */
 function refitCuts(cuts: readonly Cut[], settings: ProjectSettings, frame: FrameSize): Cut[] {
-  return cutsOf(
-    mapSegmentRects(segmentsOf(settings.layout, cuts), (rect, kind) =>
-      fitRectToAspect(rect, rectAspect(kind, settings.splitRatio, frame)),
-    ),
-  ).cuts;
+  return cutsOf(refitSegments(segmentsOf(settings.layout, cuts), settings.splitRatio, frame)).cuts;
 }
 
 async function probeOutro(
