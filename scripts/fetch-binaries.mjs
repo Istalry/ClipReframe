@@ -26,13 +26,14 @@ const BIN_DIR = join(ROOT, 'resources', 'bin');
 const FORCE = process.argv.includes('--force');
 const WHISPER_MODEL = process.env.WHISPER_MODEL ?? 'small';
 // Pinned to the FFmpeg 9.0 release branch; BtbN names assets after the exact commit, so a tag
-// bump needs the matching asset name too.
-const FFMPEG_TAG = process.env.FFMPEG_TAG ?? 'autobuild-2026-09-15-13-18';
+// bump needs the matching asset name too. Only pin a month-end build: BtbN deletes the others after
+// about two weeks, and the release workflow then has nothing to download.
+const FFMPEG_TAG = process.env.FFMPEG_TAG ?? 'autobuild-2026-09-30-13-08';
 const FFMPEG_ASSET =
   process.env.FFMPEG_ASSET ??
   (FFMPEG_TAG === 'latest'
     ? 'ffmpeg-master-latest-win64-gpl-shared.zip'
-    : 'ffmpeg-n9.0.1-30-g9258bacca5-win64-gpl-shared-9.0.zip');
+    : 'ffmpeg-n9.0.2-17-g2a571b6068-win64-gpl-shared-9.0.zip');
 const WHISPER_TAG = 'b5130';
 
 const FFMPEG_URL = `https://github.com/BtbN/FFmpeg-Builds/releases/download/${FFMPEG_TAG}/${FFMPEG_ASSET}`;
@@ -44,8 +45,8 @@ const MODEL_URL = `https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggm
  * or model simply skips verification. Update when bumping a tag or the default model.
  */
 const EXPECTED_SHA256 = {
-  'https://github.com/BtbN/FFmpeg-Builds/releases/download/autobuild-2026-09-15-13-18/ffmpeg-n9.0.1-30-g9258bacca5-win64-gpl-shared-9.0.zip':
-    'b224cfe325bf9bd9818d6e48a9d6cdb5fa9feebff0d26cc50c793a47e1e6fc4f',
+  'https://github.com/BtbN/FFmpeg-Builds/releases/download/autobuild-2026-09-30-13-08/ffmpeg-n9.0.2-17-g2a571b6068-win64-gpl-shared-9.0.zip':
+    '3da6c7b60bb9ccd73ec5b5e815ba804a0879eb362ba0e3beebce50174c022696',
   'https://github.com/ggml-org/whisper.cpp/releases/download/b5130/whisper-bin-x64.zip':
     'f9ec6c52a2e949b62ab51fa21d0d497958f9e41c3010c157c4e42932d5316f3c',
   'https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-small.bin':

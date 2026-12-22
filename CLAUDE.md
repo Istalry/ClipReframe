@@ -123,7 +123,8 @@ with ClipReframe's Ed25519 key.
 
 Third-party binaries are pinned and checksum-verified in `scripts/fetch-binaries.mjs`; bumping
 ffmpeg/whisper means updating the tag, the asset name and the SHA-256 there, plus the versions in
-`THIRD-PARTY-NOTICES.md`.
+`THIRD-PARTY-NOTICES.md`. Pin a **month-end** BtbN build of ffmpeg: BtbN keeps those for two years and
+deletes the other daily builds after about two weeks, which breaks the release workflow.
 
 ## Dependabot
 

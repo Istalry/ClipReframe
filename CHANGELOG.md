@@ -31,6 +31,7 @@ All notable changes to this project are documented in this file. The format is b
 - ClipReframe now goes online: it asks GitHub for the latest version at start, then once a day while
   it is open. The request says nothing about you or your files, and **Check automatically** turns it
   off. Your videos still never leave your PC.
+- The bundled FFmpeg moves from 9.0.1 to 9.0.2.
 
 ### Fixed
 
