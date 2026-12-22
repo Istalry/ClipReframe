@@ -1,5 +1,5 @@
 // Downloads the third-party binaries the app spawns at runtime into resources/bin/.
-// Windows-only (uses PowerShell Expand-Archive so we need no zip dependency).
+// Windows-only (unpacks with the tar.exe that ships with Windows, so we need no zip dependency).
 //
 // Usage:  node scripts/fetch-binaries.mjs [--force]
 // Env:    WHISPER_MODEL=tiny|base|small|medium   (default: small)
@@ -97,14 +97,16 @@ async function download(url, dest) {
   }
 }
 
+/**
+ * Unpack with the tar.exe of Windows, which reads zip files, and not with `Expand-Archive`: under a
+ * PowerShell 7 step of GitHub Actions, powershell.exe picks up version 7's archive module, which
+ * unpacks nothing there and still exits with 0.
+ */
 async function unzip(zipPath, destDir) {
   await rm(destDir, { recursive: true, force: true });
-  await execFileAsync('powershell.exe', [
-    '-NoProfile',
-    '-NonInteractive',
-    '-Command',
-    `Expand-Archive -LiteralPath '${zipPath}' -DestinationPath '${destDir}' -Force`,
-  ]);
+  await mkdir(destDir, { recursive: true });
+  const tar = join(process.env.SystemRoot ?? 'C:\\Windows', 'System32', 'tar.exe');
+  await execFileAsync(tar, ['-xf', zipPath, '-C', destDir]);
 }
 
 async function findFile(dir, name) {
